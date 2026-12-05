@@ -1176,6 +1176,42 @@
       :root[data-theme="dark"] .ep-tabs button[aria-selected="true"] {
         color: #1b1410;
       }
+      .uses {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .use {
+        padding: 1.5rem;
+        border: 1px solid var(--line);
+        border-radius: 1.4rem;
+        background: var(--card);
+        transition:
+          transform 0.3s var(--ease),
+          box-shadow 0.3s var(--ease);
+      }
+      .use:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 18px 40px -24px var(--glow);
+      }
+      .use h3 {
+        margin: 0 0 0.45rem;
+      }
+      .use p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      @media (max-width: 900px) {
+        .uses {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 600px) {
+        .uses {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
     </style>
   </head>
   <body>
@@ -1522,8 +1558,7 @@
               </div>
               <label for="reText">Test text</label>
               <textarea id="reText" rows="3" spellcheck="false">
-The Quick Brown Fox jumps over the Lazy Dog</textarea
-              >
+The Quick Brown Fox jumps over the Lazy Dog</textarea>
               <div
                 class="hl"
                 id="reOut"
@@ -1541,8 +1576,7 @@ The Quick Brown Fox jumps over the Lazy Dog</textarea
             >
               <label for="jsonIn">JSON</label>
               <textarea id="jsonIn" rows="3" spellcheck="false">
-{"tool":"kiln","tools":28,"uploads":false,"categories":["pdf","images","text"]}</textarea
-              >
+{"tool":"kiln","tools":28,"uploads":false,"categories":["pdf","images","text"]}</textarea>
               <pre
                 class="out"
                 id="jsonOut"
@@ -1648,6 +1682,58 @@ The Quick Brown Fox jumps over the Lazy Dog</textarea
                 ><span>JSON minify</span><span>CSV to JSON</span
                 ><span>Generate</span>
               </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="uses" aria-labelledby="uses-title">
+        <div class="wrap">
+          <p class="kicker">When you'd reach for it</p>
+          <h2 id="uses-title">
+            When you need it, <i>and would rather not upload.</i>
+          </h2>
+          <div class="uses">
+            <article class="use reveal">
+              <h3>Documents you'd rather keep</h3>
+              <p>
+                Merge or split a passport scan or a bank statement in your
+                browser, not on a stranger's server.
+              </p>
+            </article>
+            <article class="use reveal">
+              <h3>Under a portal's size limit</h3>
+              <p>
+                Compress a PDF until it fits the upload box, and see the size
+                before and after.
+              </p>
+            </article>
+            <article class="use reveal">
+              <h3>Developer chores</h3>
+              <p>
+                Format JSON, hash a string, encode Base64 or diff two configs
+                without pasting them into a random website.
+              </p>
+            </article>
+            <article class="use reveal">
+              <h3>Images for the web</h3>
+              <p>
+                Resize and convert images before they go on a page or into an
+                email.
+              </p>
+            </article>
+            <article class="use reveal">
+              <h3>A toolbox for your team</h3>
+              <p>
+                Run your own Kiln with one command, behind your own firewall.
+              </p>
+            </article>
+            <article class="use reveal">
+              <h3>Scripts and pipelines</h3>
+              <p>
+                Every tool is also a REST endpoint, so a script or a cron job
+                can do the same work.
+              </p>
             </article>
           </div>
         </div>
