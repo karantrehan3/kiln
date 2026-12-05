@@ -81,8 +81,8 @@ make stop           # tear down
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/hash` | POST | Hash text (MD5, SHA-256, etc.) |
-| `/encode` | POST | Base64 / hex encode |
-| `/decode` | POST | Base64 / hex decode |
+| `/encode` | POST | Base64, Base32 or Base16 (hex) encode |
+| `/decode` | POST | Base64, Base32 or Base16 (hex) decode |
 | `/algorithms` | GET | List supported hash algorithms |
 | `/encodings` | GET | List supported encodings |
 

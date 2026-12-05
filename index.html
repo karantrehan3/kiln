@@ -1159,6 +1159,23 @@
           font-size: 1.5rem;
         }
       }
+      /* contrast fixes */
+      :root:not([data-theme="dark"]) .eyebrow,
+      :root:not([data-theme="dark"]) .kicker,
+      :root:not([data-theme="dark"]) .wire {
+        color: #9a4420;
+      }
+      .c-c {
+        color: #a89b8f;
+      }
+      :root[data-theme="dark"] .note b,
+      :root[data-theme="dark"] .badge,
+      :root[data-theme="dark"] .m {
+        color: #6fc0b6;
+      }
+      :root[data-theme="dark"] .ep-tabs button[aria-selected="true"] {
+        color: #1b1410;
+      }
     </style>
   </head>
   <body>
@@ -1505,7 +1522,8 @@
               </div>
               <label for="reText">Test text</label>
               <textarea id="reText" rows="3" spellcheck="false">
-The Quick Brown Fox jumps over the Lazy Dog</textarea>
+The Quick Brown Fox jumps over the Lazy Dog</textarea
+              >
               <div
                 class="hl"
                 id="reOut"
@@ -1523,7 +1541,8 @@ The Quick Brown Fox jumps over the Lazy Dog</textarea>
             >
               <label for="jsonIn">JSON</label>
               <textarea id="jsonIn" rows="3" spellcheck="false">
-{"tool":"kiln","tools":28,"uploads":false,"categories":["pdf","images","text"]}</textarea>
+{"tool":"kiln","tools":28,"uploads":false,"categories":["pdf","images","text"]}</textarea
+              >
               <pre
                 class="out"
                 id="jsonOut"
@@ -1544,6 +1563,7 @@ The Quick Brown Fox jumps over the Lazy Dog</textarea>
           <p class="sub">
             Highlighted tools have a live preview: drag to reorder pages, see
             before and after, watch matches and diffs update as you type.
+            Compression shows the size before and after.
           </p>
           <div class="shelves">
             <article class="shelf reveal">
@@ -1639,6 +1659,7 @@ The Quick Brown Fox jumps over the Lazy Dog</textarea>
           <h2 id="privacy-title">Where your file goes, <i>exactly.</i></h2>
           <p class="sub">
             Kiln is open source, so every line below can be checked in the code.
+            It is built to align with GDPR and CCPA.
           </p>
           <div class="paths reveal">
             <div class="path local">
@@ -1750,10 +1771,10 @@ curl -X POST localhost:4001/api/v1/text/hash \
             <div class="reveal">
               <div class="ep-tabs" role="tablist" aria-label="Endpoint groups">
                 <button role="tab" aria-selected="true" data-ep="pdf">
-                  PDF &#183; 12
+                  PDF &#183; 13
                 </button>
                 <button role="tab" aria-selected="false" data-ep="image">
-                  Images &#183; 8
+                  Images &#183; 11
                 </button>
                 <button role="tab" aria-selected="false" data-ep="text">
                   Text &#183; 11
@@ -1814,10 +1835,28 @@ curl -X POST localhost:4001/api/v1/text/hash \
                       <td><span class="m">POST</span>/api/v1/pdf/compress</td>
                       <td>Compress a PDF</td>
                     </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/pdf/compress/info
+                      </td>
+                      <td>Compress and report the size saved</td>
+                    </tr>
                   </tbody>
                 </table>
                 <table data-ep="image" hidden>
                   <tbody>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/image/resize</td>
+                      <td>Resize from base64 or a URL</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/image/convert</td>
+                      <td>Convert from base64 or a URL</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/image/info</td>
+                      <td>Info from base64 or a URL</td>
+                    </tr>
                     <tr>
                       <td>
                         <span class="m">POST</span>/api/v1/image/resize/file
@@ -1876,11 +1915,11 @@ curl -X POST localhost:4001/api/v1/text/hash \
                     </tr>
                     <tr>
                       <td><span class="m">POST</span>/api/v1/text/encode</td>
-                      <td>Base64, URL or HTML encode</td>
+                      <td>Base64, Base32 or Base16 encode</td>
                     </tr>
                     <tr>
                       <td><span class="m">POST</span>/api/v1/text/decode</td>
-                      <td>Base64, URL or HTML decode</td>
+                      <td>Base64, Base32 or Base16 decode</td>
                     </tr>
                     <tr>
                       <td><span class="m">POST</span>/api/v1/text/diff</td>
