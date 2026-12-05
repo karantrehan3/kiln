@@ -3,1685 +3,2028 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kiln — private, in-browser PDF, image &amp; text tools</title>
-    <meta name="description" content="28 privacy-first tools for PDF, image, and text. Most run entirely in your browser — your files never leave your device. No accounts, no tracking, open source." />
-    <link rel="icon" type="image/jpeg" href="logo.jpeg" />
-    <meta property="og:title" content="Kiln" />
-    <meta property="og:description" content="28 privacy-first PDF, image &amp; text tools that run in your browser. No uploads for most tools, no tracking, open source." />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>
+      Kiln: private PDF, image and text tools that run in your browser
+    </title>
+    <meta
+      name="description"
+      content="28 private tools for PDF, images and text. Most run entirely in your browser, the rest on a stateless API that stores nothing. No accounts, no tracking, open source."
+    />
+    <meta
+      property="og:title"
+      content="Kiln: fire your files, keep them yours"
+    />
+    <meta
+      property="og:description"
+      content="28 PDF, image and text tools. Most run in your browser; the rest on a stateless API that stores nothing."
+    />
     <meta property="og:type" content="website" />
-    <script>(function(){var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})()</script>
+    <meta property="og:image" content="logo.jpeg" />
+    <link rel="icon" href="logo.jpeg" />
+    <script>
+      (function () {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark")
+          t = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
     <style>
-      /* ── Dark tokens (default) ── */
       :root {
-        --bg: #0d1117;
-        --surface: #161b22;
-        --surface-raised: #1c2129;
-        --border: #2a3140;
-        --border-hover: #3d4663;
-        --text: #e6edf3;
-        --text-secondary: #7d8da1;
-        --accent: #58a6ff;
-        --accent-hover: #79c0ff;
-        --accent-subtle: rgba(88, 166, 255, 0.08);
-        --post-bg: rgba(188, 140, 255, 0.1);
-        --post-text: #bc8cff;
-        --get-bg: rgba(63, 185, 80, 0.1);
-        --get-text: #3fb950;
-        --cat-pdf: #bc8cff;
-        --cat-image: #f0883e;
-        --cat-text: #3fb950;
-        --terminal-bg: #0a0d12;
-        --terminal-dot-red: #ff5f57;
-        --terminal-dot-yellow: #febc2e;
-        --terminal-dot-green: #28c840;
-        --code-flag: #79c0ff;
-        --code-string: #a5d6ff;
-        --code-comment: #546178;
-        --badge-bg: rgba(88, 166, 255, 0.08);
-        --badge-text: var(--accent);
-        --radius: 14px;
-        --radius-sm: 8px;
-        --space: clamp(4rem, 3rem + 5vw, 7rem);
+        --bone: #f3ece2;
+        --paper: #fbf7f1;
+        --clay: #b4532a;
+        --clay-deep: #8a3a1a;
+        --ember: #f08c3a;
+        --char: #221c18;
+        --ink: #221c18;
+        --muted: #6e6158;
+        --line: #dccfbf;
+        --glaze: #2f6f6a;
+        --glaze-soft: #d6e6e2;
+        --card: #fffaf3;
+        --glow: rgb(240 140 58 / 45%);
+        --serif:
+          "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+          Georgia, serif;
+        --mono:
+          ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+        --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
         --ease: cubic-bezier(0.16, 1, 0.3, 1);
-        --mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', ui-monospace, 'Fira Code', monospace;
-        --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
-        /* Mock app tokens (Mantine dark) */
-        --mock-bg: #1a1b1e;
-        --mock-surface: #25262b;
-        --mock-nav: #2c2e33;
-        --mock-border: #373a40;
-        --mock-text: #c1c2c5;
-        --mock-text-dim: #909296;
-        --mock-accent: #228be6;
-        --mock-hover: rgba(34, 139, 230, 0.1);
-        /* Feature badge colors */
-        --feat-drag: rgba(250, 176, 5, 0.12);
-        --feat-drag-text: #fab005;
-        --feat-preview: rgba(34, 139, 230, 0.12);
-        --feat-preview-text: #339af0;
-        --feat-visual: rgba(81, 207, 102, 0.12);
-        --feat-visual-text: #51cf66;
-        --feat-live: rgba(255, 107, 107, 0.12);
-        --feat-live-text: #ff6b6b;
-        --feat-copy: rgba(204, 93, 232, 0.12);
-        --feat-copy-text: #cc5de8;
+        --space: clamp(4.5rem, 3rem + 5vw, 8rem);
+        color-scheme: light;
       }
-
-      /* ── Light via OS preference ── */
-      @media (prefers-color-scheme: light) {
-        :root {
-          --bg: #f6f8fa;
-          --surface: #ffffff;
-          --surface-raised: #f0f2f6;
-          --border: #d0d7de;
-          --border-hover: #a8b1bd;
-          --text: #1f2328;
-          --text-secondary: #636c76;
-          --accent: #0969da;
-          --accent-hover: #0550ae;
-          --accent-subtle: rgba(9, 105, 218, 0.06);
-          --post-bg: rgba(130, 80, 223, 0.08);
-          --post-text: #8250df;
-          --get-bg: rgba(26, 127, 55, 0.08);
-          --get-text: #1a7f37;
-          --cat-pdf: #8250df;
-          --cat-image: #bc4c00;
-          --cat-text: #1a7f37;
-          --terminal-bg: #24292f;
-          --code-flag: #0550ae;
-          --code-string: #0a3069;
-          --code-comment: #6e7781;
-          --badge-bg: rgba(9, 105, 218, 0.06);
-          --badge-text: var(--accent);
-          --feat-drag: rgba(224, 148, 0, 0.1);
-          --feat-drag-text: #9a6700;
-          --feat-preview: rgba(9, 105, 218, 0.08);
-          --feat-preview-text: #0969da;
-          --feat-visual: rgba(26, 127, 55, 0.08);
-          --feat-visual-text: #1a7f37;
-          --feat-live: rgba(207, 34, 46, 0.08);
-          --feat-live-text: #cf222e;
-          --feat-copy: rgba(130, 80, 223, 0.08);
-          --feat-copy-text: #8250df;
-        }
-      }
-
-      /* ── Explicit dark override ── */
       :root[data-theme="dark"] {
-        --bg: #0d1117;
-        --surface: #161b22;
-        --surface-raised: #1c2129;
-        --border: #2a3140;
-        --border-hover: #3d4663;
-        --text: #e6edf3;
-        --text-secondary: #7d8da1;
-        --accent: #58a6ff;
-        --accent-hover: #79c0ff;
-        --accent-subtle: rgba(88, 166, 255, 0.08);
-        --post-bg: rgba(188, 140, 255, 0.1);
-        --post-text: #bc8cff;
-        --get-bg: rgba(63, 185, 80, 0.1);
-        --get-text: #3fb950;
-        --cat-pdf: #bc8cff;
-        --cat-image: #f0883e;
-        --cat-text: #3fb950;
-        --terminal-bg: #0a0d12;
-        --code-flag: #79c0ff;
-        --code-string: #a5d6ff;
-        --code-comment: #546178;
-        --badge-bg: rgba(88, 166, 255, 0.08);
-        --badge-text: var(--accent);
-        --feat-drag: rgba(250, 176, 5, 0.12);
-        --feat-drag-text: #fab005;
-        --feat-preview: rgba(34, 139, 230, 0.12);
-        --feat-preview-text: #339af0;
-        --feat-visual: rgba(81, 207, 102, 0.12);
-        --feat-visual-text: #51cf66;
-        --feat-live: rgba(255, 107, 107, 0.12);
-        --feat-live-text: #ff6b6b;
-        --feat-copy: rgba(204, 93, 232, 0.12);
-        --feat-copy-text: #cc5de8;
+        --bone: #1a1512;
+        --paper: #221c18;
+        --ink: #f3ece2;
+        --muted: #b3a597;
+        --line: #3a302a;
+        --card: #28211c;
+        --glaze-soft: #1f3532;
+        --clay: #e0703f;
+        color-scheme: dark;
       }
-
-      /* ── Explicit light override ── */
-      :root[data-theme="light"] {
-        --bg: #f6f8fa;
-        --surface: #ffffff;
-        --surface-raised: #f0f2f6;
-        --border: #d0d7de;
-        --border-hover: #a8b1bd;
-        --text: #1f2328;
-        --text-secondary: #636c76;
-        --accent: #0969da;
-        --accent-hover: #0550ae;
-        --accent-subtle: rgba(9, 105, 218, 0.06);
-        --post-bg: rgba(130, 80, 223, 0.08);
-        --post-text: #8250df;
-        --get-bg: rgba(26, 127, 55, 0.08);
-        --get-text: #1a7f37;
-        --cat-pdf: #8250df;
-        --cat-image: #bc4c00;
-        --cat-text: #1a7f37;
-        --terminal-bg: #24292f;
-        --code-flag: #0550ae;
-        --code-string: #0a3069;
-        --code-comment: #6e7781;
-        --badge-bg: rgba(9, 105, 218, 0.06);
-        --badge-text: var(--accent);
-        --feat-drag: rgba(224, 148, 0, 0.1);
-        --feat-drag-text: #9a6700;
-        --feat-preview: rgba(9, 105, 218, 0.08);
-        --feat-preview-text: #0969da;
-        --feat-visual: rgba(26, 127, 55, 0.08);
-        --feat-visual-text: #1a7f37;
-        --feat-live: rgba(207, 34, 46, 0.08);
-        --feat-live-text: #cf222e;
-        --feat-copy: rgba(130, 80, 223, 0.08);
-        --feat-copy-text: #8250df;
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
       }
-
-      /* ── Terminal always dark in light mode ── */
-      :root[data-theme="light"] .terminal-body,
-      :root[data-theme="light"] .code-block pre {
-        --code-flag: #79c0ff;
-        --code-string: #a5d6ff;
-        color: #b4c0d4;
-      }
-      @media (prefers-color-scheme: light) {
-        .terminal-body {
-          --code-flag: #79c0ff;
-          --code-string: #a5d6ff;
-          --code-comment: #546178;
-        }
-        .code-block pre {
-          --code-flag: #79c0ff;
-          --code-string: #a5d6ff;
-          --code-comment: #546178;
-        }
-      }
-
-      /* ── Reset ── */
-      *, *::before, *::after { box-sizing: border-box; }
       html {
         scroll-behavior: smooth;
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
       }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font-family: var(--sans);
-        line-height: 1.6;
+        background: var(--bone);
+        color: var(--ink);
+        font: 17px/1.6 var(--sans);
       }
-      a { color: inherit; }
-
-      .wrap {
-        max-width: 1160px;
-        margin: 0 auto;
-        padding: 0 1.5rem;
-      }
-
-      /* ── Portfolio nav ── */
-      .nav-home {
+      body::before {
+        content: "";
         position: fixed;
-        top: 1rem;
-        left: 1rem;
-        z-index: 50;
-        display: flex;
-        gap: 0.5rem;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.35;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       }
-      .nav-btn {
+      a {
+        color: inherit;
+      }
+      code {
+        font: 0.86em var(--mono);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ember);
+        outline-offset: 3px;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+      .ic {
+        width: 1.1rem;
+        height: 1.1rem;
+        flex: none;
+      }
+      /* bar */
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--bone) 86%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar .wrap {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        height: 4.2rem;
+      }
+      .brand {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.5rem 0.9rem;
-        border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        font-family: var(--sans);
+        gap: 0.6rem;
+        font: 700 1.35rem var(--serif);
         text-decoration: none;
-        color: var(--text);
-        background: color-mix(in srgb, var(--surface) 82%, transparent);
-        border: 1px solid var(--border);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+        letter-spacing: -0.01em;
       }
-      .nav-btn:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent);
+      .brand .logo {
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 0.55rem;
+        background: #fff url(logo.jpeg) 16.9% 50% / 297% no-repeat;
+        box-shadow: 0 0 0 1px var(--line);
       }
-      .nav-label {}
-      .has-nav .hero { padding-top: clamp(5rem, 3.5rem + 5vw, 7.5rem); }
-
-      /* ── Theme toggle ── */
-      .theme-toggle {
-        position: fixed;
-        top: 1rem;
-        right: 1rem;
-        z-index: 50;
+      .links {
+        display: flex;
+        gap: 0.2rem;
+        margin-left: auto;
+      }
+      .links a {
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font: 500 0.9rem var(--sans);
+        text-decoration: none;
+        color: var(--muted);
+        transition:
+          color 0.2s,
+          background 0.2s;
+      }
+      .links a:hover {
+        color: var(--ink);
+        background: var(--card);
+      }
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
         width: 2.4rem;
         height: 2.4rem;
+        border: 1px solid var(--line);
         border-radius: 50%;
-        border: 1px solid var(--border);
-        background: color-mix(in srgb, var(--surface) 85%, transparent);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        background: var(--card);
+        color: var(--ink);
         cursor: pointer;
-        display: grid;
-        place-items: center;
-        font-size: 1.15rem;
-        line-height: 1;
-        padding: 0;
-        color: var(--text);
-        font-family: var(--sans);
-        transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+        text-decoration: none;
+        transition:
+          border-color 0.2s,
+          transform 0.2s var(--ease);
       }
-      .theme-toggle:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      .icon-btn:hover {
+        border-color: var(--clay);
+        transform: translateY(-1px);
       }
-      .theme-toggle:active { transform: scale(0.95); }
-      .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-      /* ── Hero ── */
-      .hero {
-        position: relative;
-        padding: clamp(3.5rem, 2rem + 5vw, 6rem) 0 var(--space);
-        overflow: hidden;
+      .nav-home {
+        display: flex;
+        gap: 0.4rem;
       }
-      .hero::before {
-        content: '';
-        position: absolute;
-        top: -260px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 900px;
-        height: 500px;
-        background: radial-gradient(50% 50% at 50% 50%, rgba(88, 166, 255, 0.1), transparent 70%);
-        pointer-events: none;
-      }
-      .hero-inner {
-        display: grid;
-        grid-template-columns: 1fr 1.15fr;
-        gap: 3rem;
-        align-items: center;
-      }
-      .hero-text h1 {
-        font-size: clamp(2.2rem, 1rem + 4.5vw, 3.6rem);
-        font-weight: 800;
-        letter-spacing: -0.035em;
-        line-height: 1.08;
-        margin: 0;
-        text-wrap: balance;
-      }
-      .hero-text .tagline {
-        color: var(--text-secondary);
-        font-size: clamp(1rem, 0.9rem + 0.4vw, 1.15rem);
-        margin: 1rem 0 0;
-        max-width: 42ch;
-        text-wrap: pretty;
-        line-height: 1.55;
-      }
-      .hero-text .tool-count-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
+      .nav-home a {
         padding: 0.3rem 0.75rem;
+        border: 1px solid var(--line);
         border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        font-family: var(--mono);
-        background: var(--accent-subtle);
-        color: var(--accent);
-        border: 1px solid var(--border);
-        margin-bottom: 1rem;
+        background: var(--card);
+        font: 600 0.78rem var(--sans);
+        text-decoration: none;
       }
-      .trust-badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 1.4rem;
+      .when-dark {
+        display: none;
       }
-      .trust-badge {
+      :root[data-theme="dark"] .when-dark {
+        display: block;
+      }
+      :root[data-theme="dark"] .when-light {
+        display: none;
+      }
+      @media (max-width: 820px) {
+        .links {
+          display: none;
+        }
+        .brand {
+          margin-right: auto;
+        }
+      }
+      /* hero */
+      .hero {
+        padding: clamp(3rem, 2rem + 4vw, 6rem) 0 var(--space);
+      }
+      .hero .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(2rem, 1rem + 4vw, 5rem);
+        align-items: center;
+      }
+      .eyebrow {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.3rem 0.7rem;
-        border-radius: 999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        font-family: var(--sans);
-        color: var(--text-secondary);
-        background: var(--surface);
-        border: 1px solid var(--border);
+        gap: 0.5rem;
+        margin: 0 0 1.4rem;
+        font: 600 0.78rem var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--clay);
       }
-      .hero-actions {
+      .eyebrow::before {
+        content: "";
+        width: 2.2rem;
+        height: 2px;
+        background: currentColor;
+      }
+      h1 {
+        margin: 0;
+        font: 700 clamp(3rem, 1.6rem + 5.4vw, 6rem)/0.95 var(--serif);
+        letter-spacing: -0.035em;
+      }
+      h1 i {
+        font-weight: 400;
+        color: var(--clay);
+      }
+      .lede {
+        max-width: 33rem;
+        margin: 1.6rem 0 2.2rem;
+        font-size: 1.18rem;
+        color: var(--muted);
+      }
+      .actions {
         display: flex;
-        gap: 0.7rem;
         flex-wrap: wrap;
-        margin-top: 1.8rem;
+        gap: 0.8rem;
       }
       .btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.45rem;
-        padding: 0.75rem 1.4rem;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 0.92rem;
+        gap: 0.55rem;
+        padding: 0.85rem 1.35rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--card);
+        font: 600 0.95rem var(--sans);
         text-decoration: none;
-        border: 1px solid transparent;
-        cursor: pointer;
-        font-family: var(--sans);
-        transition: transform 0.15s var(--ease), background 0.15s var(--ease), border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+        transition:
+          transform 0.25s var(--ease),
+          box-shadow 0.25s var(--ease),
+          background 0.2s;
       }
-      .btn:hover { transform: translateY(-1px); }
-      .btn:active { transform: scale(0.97); }
-      .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .btn-primary { background: var(--accent); color: #fff; }
-      .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 20px rgba(88, 166, 255, 0.2); }
-      .btn-ghost { border-color: var(--border); color: var(--text); background: var(--surface); }
-      .btn-ghost:hover { border-color: var(--border-hover); }
-
-      /* ───────────────────────────────────── */
-      /* ── MOCK APP (hero right side)       ── */
-      /* ───────────────────────────────────── */
-      .mock-app {
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid var(--mock-border);
-        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(88, 166, 255, 0.06);
-        background: var(--mock-bg);
-        font-family: var(--sans);
-        font-size: 0.72rem;
-        color: var(--mock-text);
-        height: 380px;
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px -12px rgb(34 28 24 / 45%);
+      }
+      .btn.fire {
+        border-color: transparent;
+        background: linear-gradient(
+          135deg,
+          var(--ember),
+          var(--clay) 60%,
+          var(--clay-deep)
+        );
+        color: #fff;
+        box-shadow: 0 10px 30px -10px var(--glow);
+      }
+      .btn.fire:hover {
+        box-shadow: 0 16px 40px -12px var(--glow);
+      }
+      .trust {
         display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        margin: 2.4rem 0 0;
+        padding: 0;
+        list-style: none;
+        font: 500 0.82rem var(--mono);
+        color: var(--muted);
       }
-      /* Header bar */
-      .mock-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 0.75rem;
-        height: 2.5rem;
-        min-height: 2.5rem;
-        background: var(--mock-surface);
-        border-bottom: 1px solid var(--mock-border);
-      }
-      .mock-header-left {
+      .trust li {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.4rem;
       }
-      .mock-logo-icon {
-        width: 16px;
-        height: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+      .trust .ic {
+        color: var(--glaze);
       }
-      .mock-logo-icon svg {
-        width: 16px;
-        height: 16px;
-        stroke: var(--mock-text);
-        fill: none;
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+      @media (max-width: 960px) {
+        .hero .wrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
-      .mock-app-title {
-        font-weight: 600;
-        font-size: 0.82rem;
-        color: var(--mock-text);
-      }
-      .mock-theme-btn {
-        width: 22px;
-        height: 22px;
-        border-radius: 4px;
-        border: 1px solid var(--mock-border);
-        background: var(--mock-nav);
-        display: grid;
-        place-items: center;
-      }
-      .mock-theme-btn svg {
-        width: 12px;
-        height: 12px;
-        stroke: var(--mock-text-dim);
-        fill: none;
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      /* Body: sidebar + content */
-      .mock-body {
-        display: flex;
-        flex: 1;
-        overflow: hidden;
-      }
-      /* Sidebar */
-      .mock-sidebar {
-        width: 140px;
-        min-width: 140px;
-        background: var(--mock-surface);
-        border-right: 1px solid var(--mock-border);
-        padding: 0.5rem;
-        overflow: hidden;
-      }
-      .mock-nav-group {
-        margin-bottom: 0.15rem;
-      }
-      .mock-nav-parent {
-        display: flex;
-        align-items: center;
-        gap: 0.35rem;
-        padding: 0.3rem 0.4rem;
-        border-radius: 4px;
-        font-weight: 600;
-        font-size: 0.72rem;
-        color: var(--mock-text);
-        cursor: default;
-      }
-      .mock-nav-parent svg {
-        width: 13px;
-        height: 13px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        flex-shrink: 0;
-      }
-      .mock-nav-children {
-        padding-left: 0.7rem;
-      }
-      .mock-nav-item {
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-        padding: 0.2rem 0.4rem;
-        border-radius: 4px;
-        font-size: 0.65rem;
-        color: var(--mock-text-dim);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .mock-nav-item.active {
-        background: var(--mock-hover);
-        color: var(--mock-accent);
-      }
-      .mock-nav-item svg {
-        width: 11px;
-        height: 11px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        flex-shrink: 0;
-      }
-      .mock-nav-collapsed .mock-nav-children {
-        display: none;
-      }
-      .mock-nav-collapsed .mock-chevron {
-        transform: rotate(-90deg);
-      }
-      .mock-chevron {
-        width: 10px;
-        height: 10px;
-        margin-left: auto;
-        transition: transform 0.2s var(--ease);
-      }
-      /* Content area */
-      .mock-content {
-        flex: 1;
-        padding: 0.75rem;
-        overflow: hidden;
+      /* kiln visual */
+      .kiln {
         position: relative;
-        background: var(--mock-bg);
+        aspect-ratio: 1/1;
+        max-width: 520px;
+        margin-inline: auto;
+        width: 100%;
       }
-      .mock-content-title {
-        font-size: 0.85rem;
-        font-weight: 700;
-        margin: 0 0 0.15rem;
-        color: var(--mock-text);
-      }
-      .mock-content-desc {
-        font-size: 0.62rem;
-        color: var(--mock-text-dim);
-        margin: 0 0 0.6rem;
-      }
-
-      /* Scene container + transitions */
-      .mock-scene {
+      .arch {
         position: absolute;
-        top: 0;
+        left: 14%;
+        right: 14%;
+        top: 8%;
+        bottom: 22%;
+        border-radius: 50% 50% 0.8rem 0.8rem/40% 40% 0.8rem 0.8rem;
+        background: linear-gradient(180deg, #3a2c24, #221c18);
+        box-shadow:
+          inset 0 -18px 40px rgb(0 0 0 / 40%),
+          0 30px 60px -30px rgb(34 28 24 / 70%);
+        overflow: hidden;
+      }
+      .arch::before {
+        content: "";
+        position: absolute;
+        inset: 6%;
+        border-radius: inherit;
+        border: 2px dashed rgb(243 236 226 / 12%);
+      }
+      .mouth {
+        position: absolute;
+        left: 24%;
+        right: 24%;
+        bottom: 0;
+        height: 46%;
+        border-radius: 50% 50% 0 0/60% 60% 0 0;
+        background: radial-gradient(
+          ellipse at 50% 100%,
+          #ffd28a 0,
+          #f08c3a 30%,
+          #b4532a 62%,
+          #3a1a0c 100%
+        );
+        animation: breathe 3.2s ease-in-out infinite;
+      }
+      .mouth::after {
+        content: "";
+        position: absolute;
+        inset: -30%;
+        background: radial-gradient(
+          circle at 50% 90%,
+          rgb(255 190 110 / 55%),
+          transparent 60%
+        );
+        filter: blur(12px);
+      }
+      @keyframes breathe {
+        50% {
+          filter: brightness(1.18) saturate(1.1);
+        }
+      }
+      .belt {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 16%;
+        height: 12%;
+      }
+      .belt::before {
+        content: "";
+        position: absolute;
         left: 0;
         right: 0;
         bottom: 0;
-        padding: 0.75rem;
-        opacity: 0;
-        transition: opacity 0.5s ease;
-        pointer-events: none;
-      }
-      .mock-scene.active {
-        opacity: 1;
-        pointer-events: auto;
-      }
-
-      /* Scene 1: Images to PDF with sortable grid */
-      .mock-dropzone {
-        border: 1.5px dashed var(--mock-border);
-        border-radius: 6px;
-        padding: 0.5rem;
-        text-align: center;
-        color: var(--mock-text-dim);
-        font-size: 0.6rem;
-        margin-bottom: 0.5rem;
-      }
-      .mock-thumb-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0.35rem;
-      }
-      .mock-thumb {
-        position: relative;
-        border-radius: 4px;
-        border: 1px solid var(--mock-border);
-        background: var(--mock-nav);
-        aspect-ratio: 4 / 3;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-      }
-      .mock-thumb.dragging {
-        transform: scale(1.08) rotate(2deg);
-        box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-        z-index: 2;
-        border-color: var(--mock-accent);
-      }
-      .mock-thumb-num {
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: var(--mock-accent);
-        color: #fff;
-        font-size: 0.5rem;
-        font-weight: 700;
-        display: grid;
-        place-items: center;
-        line-height: 1;
-      }
-      .mock-thumb-bar {
-        width: 60%;
-        height: 3px;
-        border-radius: 2px;
-        opacity: 0.5;
-      }
-
-      /* Scene 2: Before / After */
-      .mock-comparison {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
-      }
-      .mock-compare-col {
-        text-align: center;
-      }
-      .mock-compare-label {
-        font-size: 0.6rem;
-        color: var(--mock-text-dim);
-        margin-bottom: 0.3rem;
-      }
-      .mock-compare-img {
-        border-radius: 6px;
-        border: 1px solid var(--mock-border);
-        background: var(--mock-nav);
-        aspect-ratio: 4 / 3;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        overflow: hidden;
-      }
-      .mock-compare-img canvas {
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-      .mock-badge {
-        display: inline-block;
-        padding: 0.1rem 0.35rem;
+        height: 6px;
         border-radius: 3px;
-        font-size: 0.52rem;
-        font-weight: 600;
-        margin-top: 0.25rem;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--char) 0 14px,
+          transparent 14px 22px
+        );
+        opacity: 0.5;
+        animation: belt 1s linear infinite;
       }
-      .mock-badge-gray {
-        background: rgba(144, 146, 150, 0.15);
-        color: var(--mock-text-dim);
+      @keyframes belt {
+        to {
+          background-position: 22px 0;
+        }
       }
-      .mock-badge-blue {
-        background: rgba(34, 139, 230, 0.15);
-        color: #339af0;
-      }
-      .mock-badge-green {
-        background: rgba(81, 207, 102, 0.15);
-        color: #51cf66;
-      }
-
-      /* Scene 3: PDF preview with iframe mock */
-      .mock-pdf-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 0.4rem;
-      }
-      .mock-pdf-header-left {
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-      }
-      .mock-pdf-icon {
-        width: 14px;
-        height: 14px;
-      }
-      .mock-pdf-icon svg {
-        width: 14px;
-        height: 14px;
-        stroke: #ff6b6b;
-        fill: none;
-        stroke-width: 1.5;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .mock-pdf-title {
-        font-weight: 600;
-        font-size: 0.7rem;
-      }
-      .mock-download-btn {
+      .item {
+        position: absolute;
+        bottom: 10px;
         display: inline-flex;
         align-items: center;
-        gap: 0.2rem;
-        padding: 0.2rem 0.5rem;
-        border-radius: 4px;
-        font-size: 0.55rem;
-        font-weight: 600;
-        background: rgba(34, 139, 230, 0.12);
-        color: #339af0;
-        border: none;
-      }
-      .mock-download-btn svg {
-        width: 10px;
-        height: 10px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .mock-pdf-viewer {
-        border-radius: 6px;
-        border: 1px solid var(--mock-border);
-        background: #2c2e33;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start;
-        padding: 0.5rem;
         gap: 0.35rem;
-        overflow: hidden;
+        padding: 0.35rem 0.6rem;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+        background: var(--card);
+        box-shadow: 0 6px 14px -8px rgb(0 0 0 / 40%);
+        font: 600 0.72rem var(--mono);
+        white-space: nowrap;
+        opacity: 0;
+        animation: travel 7.5s linear infinite;
       }
-      .mock-pdf-page {
-        width: 65%;
-        background: #e8e8e8;
-        border-radius: 2px;
-        padding: 0.4rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.2rem;
+      .item b {
+        padding: 0.05rem 0.3rem;
+        border-radius: 0.25rem;
+        color: #fff;
+        font-size: 0.62rem;
       }
-      .mock-pdf-line {
-        height: 2px;
-        border-radius: 1px;
-        background: #c0c0c0;
+      .item.raw b {
+        background: var(--muted);
       }
-
-      /* Scene dots indicator */
-      .mock-dots {
+      .item.done {
+        border-color: color-mix(in srgb, var(--glaze) 50%, var(--line));
+      }
+      .item.done b {
+        background: var(--glaze);
+      }
+      @keyframes travel {
+        0% {
+          left: -6%;
+          opacity: 0;
+        }
+        6% {
+          opacity: 1;
+        }
+        38% {
+          left: 40%;
+          opacity: 1;
+          transform: scale(1);
+        }
+        44% {
+          left: 44%;
+          opacity: 0;
+          transform: scale(0.6);
+        }
+        100% {
+          left: 44%;
+          opacity: 0;
+        }
+      }
+      .item.done {
+        animation-name: emerge;
+      }
+      @keyframes emerge {
+        0%,
+        46% {
+          left: 50%;
+          opacity: 0;
+          transform: scale(0.6);
+        }
+        52% {
+          left: 54%;
+          opacity: 1;
+          transform: scale(1);
+        }
+        94% {
+          left: 96%;
+          opacity: 1;
+        }
+        100% {
+          left: 104%;
+          opacity: 0;
+        }
+      }
+      .d1 {
+        animation-delay: 0s;
+      }
+      .d2 {
+        animation-delay: -2.5s;
+      }
+      .d3 {
+        animation-delay: -5s;
+      }
+      .sparks {
         position: absolute;
-        bottom: 0.5rem;
         left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        gap: 0.35rem;
-        z-index: 5;
+        bottom: 30%;
+        width: 0;
+        height: 0;
       }
-      .mock-dot {
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: var(--mock-border);
-        transition: background 0.3s ease;
-      }
-      .mock-dot.active {
-        background: var(--mock-accent);
-      }
-
-      /* ── Sections ── */
-      section {
-        padding: var(--space) 0;
-        border-top: 1px solid var(--border);
-      }
-      .section-label {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin: 0 0 0.6rem;
-      }
-      h2 {
-        font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.2rem);
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        margin: 0 0 2rem;
-        text-wrap: balance;
-      }
-
-      /* ── How it works ── */
-      .how-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.5rem;
-      }
-      .how-step {
-        text-align: center;
-        padding: 1.5rem 1rem;
-      }
-      .how-icon {
-        width: 3rem;
-        height: 3rem;
-        margin: 0 auto 1rem;
-        border-radius: 12px;
-        background: var(--accent-subtle);
-        border: 1px solid var(--border);
-        display: grid;
-        place-items: center;
-        font-size: 1.3rem;
-      }
-      .how-step h3 {
-        margin: 0 0 0.3rem;
-        font-size: 1rem;
-        font-weight: 700;
-      }
-      .how-step p {
-        margin: 0;
-        color: var(--text-secondary);
-        font-size: 0.88rem;
-        max-width: 28ch;
-        margin-inline: auto;
-      }
-      .how-arrow {
-        display: none;
-      }
-
-      /* ── Tool cards ── */
-      .tool-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-      }
-      .tool-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-left: 3px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.4rem 1.4rem 1.4rem 1.3rem;
-        transition: transform 0.2s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
-      }
-      .tool-card:hover {
-        transform: translateY(-3px);
-        border-color: var(--border-hover);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-      }
-      .tool-card--pdf { border-left-color: var(--cat-pdf); }
-      .tool-card--pdf:hover { border-left-color: var(--cat-pdf); }
-      .tool-card--image { border-left-color: var(--cat-image); }
-      .tool-card--image:hover { border-left-color: var(--cat-image); }
-      .tool-card--text { border-left-color: var(--cat-text); }
-      .tool-card--text:hover { border-left-color: var(--cat-text); }
-      .tool-card h3 {
-        margin: 0 0 0.2rem;
-        font-size: 1.05rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-      }
-      .tool-card h3 span { font-size: 1.15rem; }
-      .tool-count {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: var(--text-secondary);
-        margin: 0 0 0.7rem;
-        font-family: var(--mono);
-      }
-      .tool-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.15rem;
-      }
-      .tool-list li {
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-        padding: 0.15rem 0;
-        display: flex;
-        align-items: center;
-        gap: 0.35rem;
-        flex-wrap: wrap;
-      }
-      .tool-list li::before {
-        content: '';
+      .sparks i {
+        position: absolute;
         width: 4px;
         height: 4px;
         border-radius: 50%;
-        background: var(--border-hover);
-        flex-shrink: 0;
+        background: #ffc46b;
+        box-shadow: 0 0 8px #ffb347;
+        animation: spark 2.4s ease-out infinite;
+        opacity: 0;
       }
-      .feat-badge {
-        display: inline-block;
-        padding: 0.08rem 0.4rem;
-        border-radius: 4px;
-        font-size: 0.62rem;
-        font-weight: 600;
-        letter-spacing: 0.01em;
-        line-height: 1.5;
-        white-space: nowrap;
+      .sparks i:nth-child(2) {
+        animation-delay: 0.6s;
+        --x: 30px;
       }
-      .feat-drag { background: var(--feat-drag); color: var(--feat-drag-text); }
-      .feat-preview { background: var(--feat-preview); color: var(--feat-preview-text); }
-      .feat-visual { background: var(--feat-visual); color: var(--feat-visual-text); }
-      .feat-live { background: var(--feat-live); color: var(--feat-live-text); }
-      .feat-copy { background: var(--feat-copy); color: var(--feat-copy-text); }
-
-      /* ── Also an API ── */
-      .api-intro {
+      .sparks i:nth-child(3) {
+        animation-delay: 1.2s;
+        --x: -26px;
+      }
+      .sparks i:nth-child(4) {
+        animation-delay: 1.8s;
+        --x: 12px;
+      }
+      @keyframes spark {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0);
+        }
+        15% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--x, -14px), -120px);
+        }
+      }
+      .stamp {
+        position: absolute;
+        right: 4%;
+        top: 6%;
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        align-items: start;
-        margin-bottom: 2rem;
+        place-items: center;
+        width: 8.4rem;
+        height: 8.4rem;
+        border: 1.5px solid var(--clay);
+        border-radius: 50%;
+        color: var(--clay);
+        font: 700 0.66rem/1.25 var(--mono);
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        transform: rotate(12deg);
+        background: color-mix(in srgb, var(--bone) 70%, transparent);
       }
-      .api-intro-text h3 {
+      .stamp b {
+        display: block;
+        font: 700 2rem/1 var(--serif);
+        letter-spacing: -0.02em;
+      }
+      /* sections */
+      section {
+        padding: var(--space) 0 0;
+      }
+      .kicker {
+        margin: 0 0 0.8rem;
+        font: 600 0.78rem var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--clay);
+      }
+      h2 {
+        max-width: 20ch;
+        margin: 0 0 1rem;
+        font: 700 clamp(2.1rem, 1.3rem + 2.8vw, 3.6rem)/1.02 var(--serif);
+        letter-spacing: -0.03em;
+      }
+      h2 i {
+        font-weight: 400;
+        color: var(--clay);
+      }
+      .sub {
+        max-width: 38rem;
+        margin: 0 0 2.6rem;
+        color: var(--muted);
+        font-size: 1.08rem;
+      }
+      h3 {
         margin: 0 0 0.4rem;
-        font-size: 1.1rem;
+        font: 700 1.3rem/1.2 var(--serif);
       }
-      .api-intro-text p {
-        margin: 0;
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-        line-height: 1.55;
-      }
-      .terminal {
-        border-radius: 12px;
+      /* playground */
+      .play {
+        display: grid;
+        grid-template-columns: 15rem minmax(0, 1fr);
+        border: 1px solid var(--line);
+        border-radius: 1.4rem;
+        background: var(--card);
         overflow: hidden;
-        border: 1px solid var(--border);
-        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(88, 166, 255, 0.04);
+        box-shadow: 0 30px 60px -40px rgb(34 28 24 / 50%);
       }
-      .terminal-bar {
+      .tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        padding: 1rem;
+        border-right: 1px solid var(--line);
+        background: color-mix(in srgb, var(--bone) 60%, var(--card));
+      }
+      .tabs button {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 0.6rem 0.9rem;
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-      }
-      .terminal-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-      .terminal-dot--r { background: var(--terminal-dot-red); }
-      .terminal-dot--y { background: var(--terminal-dot-yellow); }
-      .terminal-dot--g { background: var(--terminal-dot-green); }
-      .terminal-title {
-        flex: 1;
-        text-align: center;
-        font-size: 0.72rem;
-        font-family: var(--mono);
-        color: var(--text-secondary);
-        letter-spacing: 0.02em;
-      }
-      .terminal-body {
-        background: var(--terminal-bg);
-        padding: 0.8rem 1rem;
-        font-family: var(--mono);
-        font-size: 0.76rem;
-        line-height: 1.65;
-        color: #b4c0d4;
-      }
-      .terminal-body pre {
+        gap: 0.6rem;
+        padding: 0.75rem 0.9rem;
+        border: 1px solid transparent;
+        border-radius: 0.8rem;
         background: none;
-        border: none;
-        margin: 0;
-        padding: 0;
-        white-space: pre-wrap;
-        word-break: break-all;
-        color: inherit;
-        font: inherit;
-      }
-      .t-prompt { color: #3fb950; }
-      .t-flag { color: #79c0ff; }
-      .t-str { color: #a5d6ff; }
-      .t-comment { color: #546178; font-style: italic; }
-      .t-ok { color: #3fb950; }
-
-      /* Tabbed API explorer */
-      .tabs-bar {
-        display: flex;
-        gap: 0.25rem;
-        padding: 0.25rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        margin-bottom: 1.2rem;
-        width: fit-content;
-      }
-      .tab-btn {
-        padding: 0.55rem 1.2rem;
-        border-radius: 7px;
-        border: none;
-        background: none;
-        font-family: var(--sans);
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: var(--text-secondary);
+        color: var(--muted);
+        font: 600 0.92rem var(--sans);
+        text-align: left;
         cursor: pointer;
-        transition: background 0.15s var(--ease), color 0.15s var(--ease);
-        min-height: 40px;
+        transition:
+          background 0.2s,
+          color 0.2s;
       }
-      .tab-btn:hover { color: var(--text); background: var(--accent-subtle); }
-      .tab-btn[aria-selected='true'] { background: var(--accent); color: #fff; }
-      .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .tab-panel { display: none; }
-      .tab-panel.active { display: block; }
-
-      .tbl-wrap {
+      .tabs button:hover {
+        color: var(--ink);
+      }
+      .tabs button[aria-selected="true"] {
+        border-color: var(--line);
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: 0 6px 16px -10px rgb(0 0 0 / 35%);
+      }
+      .tabs button[aria-selected="true"] .ic {
+        color: var(--clay);
+      }
+      .tabs .note {
+        margin-top: auto;
+        padding: 0.8rem 0.4rem 0;
+        font: 0.74rem/1.5 var(--mono);
+        color: var(--muted);
+      }
+      .tabs .note b {
+        color: var(--glaze);
+      }
+      .panel {
+        padding: 1.6rem;
+        min-width: 0;
+      }
+      .panel label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font: 600 0.75rem var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .panel textarea,
+      .panel input,
+      .panel select {
+        width: 100%;
+        padding: 0.75rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--bone);
+        color: var(--ink);
+        font: 0.9rem/1.5 var(--mono);
+        resize: vertical;
+      }
+      .panel textarea:focus,
+      .panel input:focus,
+      .panel select:focus {
+        outline: none;
+        border-color: var(--clay);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 20%, transparent);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 9rem;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+      }
+      .out {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 0.8rem;
+        background: var(--char);
+        color: #f3ece2;
+        font: 0.85rem/1.6 var(--mono);
+        word-break: break-all;
+        min-height: 3.4rem;
+      }
+      .out .k {
+        color: #c9b8a6;
+      }
+      .out .err {
+        color: #ff8a6b;
+      }
+      .hl {
+        padding: 0.85rem 0.95rem;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--bone);
+        font: 0.9rem/1.7 var(--mono);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .hl mark {
+        padding: 0 0.1rem;
+        border-radius: 0.2rem;
+        background: color-mix(in srgb, var(--ember) 40%, transparent);
+        color: inherit;
+      }
+      .count {
+        margin-top: 0.6rem;
+        font: 600 0.8rem var(--mono);
+        color: var(--glaze);
+      }
+      @media (max-width: 760px) {
+        .play {
+          grid-template-columns: 1fr;
+        }
+        .tabs {
+          flex-direction: row;
+          overflow-x: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .tabs .note {
+          display: none;
+        }
+        .tabs button {
+          white-space: nowrap;
+        }
+      }
+      /* shelves */
+      .shelves {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.2rem;
+      }
+      .shelf {
+        position: relative;
+        padding: 1.6rem;
+        border: 1px solid var(--line);
+        border-radius: 1.4rem;
+        background: var(--card);
+        transition:
+          transform 0.3s var(--ease),
+          box-shadow 0.3s var(--ease);
+      }
+      .shelf:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 24px 40px -28px rgb(34 28 24 / 55%);
+      }
+      .shelf .num {
+        position: absolute;
+        right: 1.2rem;
+        top: 0.6rem;
+        font: 700 4.6rem/1 var(--serif);
+        color: color-mix(in srgb, var(--clay) 18%, transparent);
+        letter-spacing: -0.04em;
+      }
+      .shelf h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .shelf h3 .ic {
+        color: var(--clay);
+      }
+      .shelf p {
+        max-width: 80%;
+        margin: 0 0 1.2rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .chips span {
+        padding: 0.3rem 0.65rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bone);
+        font: 500 0.8rem var(--sans);
+      }
+      .chips span.star {
+        border-color: color-mix(in srgb, var(--glaze) 45%, var(--line));
+        background: var(--glaze-soft);
+      }
+      @media (max-width: 900px) {
+        .shelves {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* privacy */
+      .paths {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: 1.4rem;
+        overflow: hidden;
+      }
+      .path {
+        padding: 1.8rem;
+        background: var(--card);
+      }
+      .path + .path {
+        border-left: 1px solid var(--line);
+      }
+      .path .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 1rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font: 600 0.72rem var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .path.local .badge {
+        background: var(--glaze-soft);
+        color: var(--glaze);
+      }
+      .path.server .badge {
+        background: color-mix(in srgb, var(--ember) 20%, transparent);
+        color: var(--clay);
+      }
+      .path.never .badge {
+        background: var(--char);
+        color: #f3ece2;
+      }
+      .path p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .path .flow {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 1.2rem;
+        font: 0.72rem var(--mono);
+        color: var(--muted);
+      }
+      .path .flow i {
+        flex: 1;
+        height: 2px;
+        background: repeating-linear-gradient(
+          90deg,
+          currentColor 0 6px,
+          transparent 6px 11px
+        );
+        opacity: 0.5;
+      }
+      @media (max-width: 900px) {
+        .paths {
+          grid-template-columns: 1fr;
+        }
+        .path + .path {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+      }
+      /* api */
+      .api {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 2rem;
+        align-items: start;
+      }
+      .term {
+        border-radius: 1.2rem;
+        background: var(--char);
+        color: #f3ece2;
+        overflow: hidden;
+        box-shadow: 0 30px 60px -40px rgb(0 0 0 / 70%);
+      }
+      .term-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.7rem 0.9rem;
+        border-bottom: 1px solid #3a302a;
+        font: 0.75rem var(--mono);
+        color: #b3a597;
+      }
+      .term-bar i {
+        width: 0.65rem;
+        height: 0.65rem;
+        border-radius: 50%;
+        background: #4a3d34;
+      }
+      .term pre {
+        margin: 0;
+        padding: 1.2rem;
         overflow-x: auto;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
+        font: 0.84rem/1.7 var(--mono);
       }
-      table {
+      .c-c {
+        color: #8a7b6e;
+      }
+      .c-f {
+        color: #f0a868;
+      }
+      .c-ok {
+        color: #8fd1b8;
+      }
+      .ep-tabs {
+        display: flex;
+        gap: 0.3rem;
+        margin-bottom: 0.8rem;
+      }
+      .ep-tabs button {
+        padding: 0.4rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--muted);
+        font: 600 0.82rem var(--sans);
+        cursor: pointer;
+      }
+      .ep-tabs button[aria-selected="true"] {
+        border-color: var(--clay);
+        background: var(--clay);
+        color: #fff;
+      }
+      .eps {
+        max-height: 24rem;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--card);
+      }
+      .eps table {
         width: 100%;
         border-collapse: collapse;
         font-size: 0.88rem;
       }
-      th {
-        text-align: left;
-        color: var(--text-secondary);
-        font-weight: 600;
-        font-size: 0.74rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        padding: 0.7rem 1rem;
-        border-bottom: 1px solid var(--border);
+      .eps td {
+        padding: 0.55rem 0.9rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .eps tr:last-child td {
+        border-bottom: 0;
+      }
+      .eps td:first-child {
+        font: 0.8rem var(--mono);
         white-space: nowrap;
       }
-      td {
-        padding: 0.55rem 1rem;
-        border-bottom: 1px solid var(--border);
-      }
-      tr:last-child td { border-bottom: none; }
-      td:first-child { white-space: nowrap; }
-      .ep-path {
-        font-family: var(--mono);
-        font-size: 0.82rem;
-        font-weight: 500;
-        color: var(--text);
-      }
-      .method-badge {
+      .eps .m {
         display: inline-block;
-        padding: 0.12rem 0.5rem;
-        border-radius: 5px;
-        font-size: 0.7rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        font-family: var(--mono);
-        font-variant-numeric: tabular-nums;
+        width: 3rem;
+        font: 700 0.66rem var(--mono);
+        color: var(--glaze);
       }
-      .method-post { background: var(--post-bg); color: var(--post-text); }
-      .method-get { background: var(--get-bg); color: var(--get-text); }
-      td:last-child { color: var(--text-secondary); }
-
-      /* ── Quick Start ── */
-      .qs-grid {
+      .eps .m.get {
+        color: var(--clay);
+      }
+      @media (max-width: 900px) {
+        .api {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* start */
+      .start {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
       }
-      .qs-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.4rem;
-        transition: border-color 0.2s var(--ease);
+      .start article {
+        padding: 1.6rem;
+        border: 1px solid var(--line);
+        border-radius: 1.4rem;
+        background: var(--card);
       }
-      .qs-card:hover { border-color: var(--border-hover); }
-      .qs-card h3 { margin: 0 0 0.3rem; font-size: 0.98rem; font-weight: 700; }
-      .qs-card .qs-desc { color: var(--text-secondary); font-size: 0.85rem; margin: 0 0 0.8rem; }
-      .qs-cmd {
-        position: relative;
-        background: var(--terminal-bg);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        padding: 0.7rem 3rem 0.7rem 0.9rem;
-        font-family: var(--mono);
-        font-size: 0.82rem;
-        color: #b4c0d4;
-        overflow-x: auto;
-        white-space: pre;
-        line-height: 1.6;
+      .start p {
+        margin: 0 0 1rem;
+        color: var(--muted);
       }
-      .qs-copy {
-        position: absolute;
-        top: 0.45rem;
-        right: 0.45rem;
-        padding: 0.25rem 0.6rem;
-        border-radius: 5px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.06);
-        font-family: var(--sans);
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #7d8da1;
-        cursor: pointer;
-        transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
-        min-height: 26px;
-      }
-      .qs-copy:hover { background: rgba(255, 255, 255, 0.1); color: #b4c0d4; }
-      .qs-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .qs-copy.copied { color: #3fb950; border-color: rgba(63, 185, 80, 0.3); }
-      .qs-ports {
-        margin: 0.8rem 0 0;
-        font-size: 0.8rem;
-        color: var(--text-secondary);
-      }
-      .qs-ports code {
-        font-family: var(--mono);
-        font-size: 0.76rem;
-        background: var(--accent-subtle);
-        border-radius: 4px;
-        padding: 0.1rem 0.35rem;
-        color: var(--accent);
-        font-weight: 500;
-      }
-
-      /* ── Architecture ── */
-      .arch-wrap { display: flex; justify-content: center; }
-      .arch-block {
-        background: var(--terminal-bg);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.6rem 2.4rem;
-        overflow-x: auto;
-        display: inline-block;
-      }
-      .arch-block pre {
-        margin: 0;
-        font-family: var(--mono);
-        font-size: 0.85rem;
-        line-height: 1.5;
-        color: #b4c0d4;
-        white-space: pre;
-        background: none;
-        border: none;
-        padding: 0;
-      }
-      .a-box { color: var(--accent); }
-      .a-label { color: #e6edf3; font-weight: 600; }
-      .a-port { color: #7d8da1; }
-      .a-arrow { color: var(--cat-image); }
-      .a-docker { color: #79c0ff; }
-      /* Arch block always dark */
-      @media (prefers-color-scheme: light) { .arch-block { background: #24292f; } }
-      :root[data-theme='light'] .arch-block { background: #24292f; }
-
-      /* ── Footer ── */
-      footer {
-        text-align: center;
-        color: var(--text-secondary);
-        padding: 2.5rem 0;
-        border-top: 1px solid var(--border);
-        font-size: 0.85rem;
-      }
-      footer a {
-        color: var(--text);
-        text-decoration: none;
-        border-bottom: 1px solid var(--border);
-      }
-      footer a:hover { border-color: var(--accent); }
-      footer p { margin: 0.3rem 0; }
-      .tech-badges {
+      .cmd {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        justify-content: center;
-        margin-bottom: 1rem;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.6rem 0.6rem 0.6rem 1rem;
+        border-radius: 0.8rem;
+        background: var(--char);
+        color: #f3ece2;
+        font: 0.9rem var(--mono);
       }
-      .tech-badge {
+      .cmd + .cmd {
+        margin-top: 0.5rem;
+      }
+      .cmd code {
+        flex: 1;
+        font-size: inherit;
+      }
+      .cmd .ps {
+        color: var(--ember);
+      }
+      .copy {
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
-        padding: 0.25rem 0.7rem;
-        border-radius: 6px;
-        font-size: 0.76rem;
-        font-weight: 600;
-        font-family: var(--mono);
-        letter-spacing: 0.01em;
-        background: var(--badge-bg);
-        color: var(--badge-text);
-        border: 1px solid var(--border);
+        padding: 0.4rem 0.7rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: #3a302a;
+        color: #f3ece2;
+        font: 600 0.75rem var(--mono);
+        cursor: pointer;
       }
-
-      /* ── Scroll reveal ── */
+      .copy:hover {
+        background: var(--clay);
+      }
+      .copy.done {
+        background: var(--glaze);
+      }
+      .ports {
+        display: flex;
+        gap: 1.2rem;
+        margin-top: 1rem;
+        font: 0.78rem var(--mono);
+        color: var(--muted);
+      }
+      .ports b {
+        color: var(--ink);
+      }
+      .arch-diag {
+        margin-top: 1.2rem;
+        padding: 1.6rem;
+        border: 1px dashed var(--line);
+        border-radius: 1.4rem;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 1rem;
+        align-items: center;
+        text-align: center;
+      }
+      .arch-diag .box {
+        padding: 1.1rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--card);
+      }
+      .arch-diag .box b {
+        display: block;
+        font: 700 1.15rem var(--serif);
+      }
+      .arch-diag .box small {
+        font: 0.75rem var(--mono);
+        color: var(--muted);
+      }
+      .arch-diag .wire {
+        font: 0.75rem var(--mono);
+        color: var(--clay);
+      }
+      .stack {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem;
+        margin-top: 1.2rem;
+      }
+      .stack span {
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font: 0.75rem var(--mono);
+      }
+      @media (max-width: 760px) {
+        .start {
+          grid-template-columns: 1fr;
+        }
+        .arch-diag {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* footer */
+      footer {
+        margin-top: var(--space);
+        padding: 2.5rem 0;
+        border-top: 1px solid var(--line);
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+        font: 0.82rem var(--sans);
+        color: var(--muted);
+      }
+      footer a {
+        color: var(--ink);
+      }
       .reveal {
         opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+        transform: translateY(18px);
+        transition:
+          opacity 0.8s var(--ease),
+          transform 0.8s var(--ease);
       }
       .reveal.visible {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
       }
-
-      /* ── Responsive ── */
-      @media (max-width: 860px) {
-        .nav-label { display: none; }
-        .nav-btn { padding: 0.5rem 0.6rem; }
-        .hero-inner {
-          grid-template-columns: 1fr;
-          text-align: center;
-        }
-        .hero-text .tagline { margin-left: auto; margin-right: auto; }
-        .hero-text .tool-count-badge { margin-left: auto; margin-right: auto; }
-        .hero-actions { justify-content: center; }
-        .trust-badges { justify-content: center; }
-        .mock-app { max-width: 420px; margin: 0 auto; height: 340px; }
-        .mock-sidebar { width: 120px; min-width: 120px; }
-        .how-grid { grid-template-columns: 1fr; gap: 1rem; }
-        .tool-grid { grid-template-columns: 1fr; }
-        .api-intro { grid-template-columns: 1fr; }
-        .qs-grid { grid-template-columns: 1fr; }
-        .tabs-bar { width: 100%; }
-        .tab-btn { flex: 1; text-align: center; }
-        .arch-block { padding: 1rem 1.2rem; }
-        .arch-block pre { font-size: 0.72rem; }
-      }
-      @media (max-width: 540px) {
-        .mock-app { height: 300px; }
-        .mock-sidebar { display: none; }
-        .mock-thumb-grid { grid-template-columns: repeat(3, 1fr); }
-      }
-
       @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
-          animation-duration: 0s !important;
-          transition-duration: 0s !important;
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
         }
-        html { scroll-behavior: auto; }
-        .reveal { opacity: 1; transform: none; }
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+        .item {
+          opacity: 1;
+        }
+        .item.raw {
+          left: 4%;
+        }
+        .item.done {
+          left: 62%;
+        }
+        .d2 {
+          bottom: 52px;
+        }
+        .d3 {
+          bottom: 94px;
+        }
+        html {
+          scroll-behavior: auto;
+        }
       }
 
-      /* ── Mock app is always dark-themed ── */
-      @media (prefers-color-scheme: light) {
-        .mock-app { box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+      :root[data-theme="dark"] .arch {
+        background: linear-gradient(180deg, #4a3a30, #2c231d);
+        box-shadow:
+          0 0 0 1px #5a4a3e,
+          0 30px 80px -20px rgb(240 140 58 / 25%);
       }
-      :root[data-theme='light'] .mock-app {
-        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      @media (max-width: 560px) {
+        .stamp {
+          width: 6.4rem;
+          height: 6.4rem;
+          font-size: 0.55rem;
+          right: 0;
+        }
+        .stamp b {
+          font-size: 1.5rem;
+        }
       }
     </style>
   </head>
   <body>
-    <!-- Theme toggle -->
-    <button class="theme-toggle" id="themeToggle" aria-label="Switch to light mode" title="Toggle theme"></button>
-
-    <!-- Portfolio nav -->
-    <nav class="nav-home" id="navHome" hidden aria-label="Back to portfolio">
-      <a class="nav-btn" id="navBack" href="https://karantrehan3.github.io/" rel="noopener" aria-label="Back">&#8592; <span class="nav-label">Back</span></a>
-      <a class="nav-btn" href="https://karantrehan3.github.io/" rel="noopener" aria-label="Home">&#8962; <span class="nav-label">Home</span></a>
-    </nav>
-
-    <!-- ════════ HERO ════════ -->
-    <header class="hero">
+    <header class="bar">
       <div class="wrap">
-        <div class="hero-inner">
-          <div class="hero-text">
-            <div class="tool-count-badge">28 tools across PDF, Images, and Text</div>
-            <h1>Kiln</h1>
-            <p class="tagline">Private, in-browser tools for PDF, image, and text. Most run entirely on your device — your files never leave the browser — with a few heavier jobs handled by a stateless API that stores nothing.</p>
-            <div class="trust-badges" aria-label="Privacy and trust">
-              <span class="trust-badge">&#128274; Privacy by Design</span>
-              <span class="trust-badge">&#128683; No Tracking · No Ads</span>
-              <span class="trust-badge">&#128421;&#65039; Client-Side Processing</span>
-              <span class="trust-badge">&#9878;&#65039; GDPR &amp; CCPA Aligned</span>
-            </div>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="https://kiln-5r16.onrender.com/" target="_blank" rel="noopener">Try it Live &#8599;</a>
-              <a class="btn btn-ghost" href="#quick-start">Get Started &#8594;</a>
-              <a class="btn btn-ghost" href="https://github.com/karantrehan3/kiln" target="_blank" rel="noopener">GitHub &#8599;</a>
-            </div>
-          </div>
-
-          <!-- ── Animated mock app ── -->
-          <div class="mock-app" role="img" aria-label="Preview of the Kiln app interface showing a sidebar with tool categories and an interactive content area">
-            <div class="mock-header">
-              <div class="mock-header-left">
-                <div class="mock-logo-icon">
-                  <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                </div>
-                <span class="mock-app-title">Kiln</span>
-              </div>
-              <div class="mock-theme-btn">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-              </div>
-            </div>
-            <div class="mock-body">
-              <!-- Sidebar -->
-              <div class="mock-sidebar">
-                <!-- PDF group (expanded, "Images to PDF" active in scene 1) -->
-                <div class="mock-nav-group" id="mockNavPdf">
-                  <div class="mock-nav-parent">
-                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    PDF
-                    <svg class="mock-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                  </div>
-                  <div class="mock-nav-children" id="mockPdfChildren">
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Unlock</div>
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Protect</div>
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Info</div>
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Merge</div>
-                    <div class="mock-nav-item active" id="mockNavActive1"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Images to PDF</div>
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg> Compress</div>
-                  </div>
-                </div>
-                <!-- Images group (collapsed / expanded for scene 2) -->
-                <div class="mock-nav-group mock-nav-collapsed" id="mockNavImages">
-                  <div class="mock-nav-parent">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                    Images
-                    <svg class="mock-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                  </div>
-                  <div class="mock-nav-children" id="mockImageChildren">
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg> Resize</div>
-                    <div class="mock-nav-item active" id="mockNavActive2"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Convert</div>
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Info</div>
-                  </div>
-                </div>
-                <!-- Text group (collapsed / expanded for scene 3) -->
-                <div class="mock-nav-group mock-nav-collapsed" id="mockNavText">
-                  <div class="mock-nav-parent">
-                    <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-                    Text
-                    <svg class="mock-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                  </div>
-                  <div class="mock-nav-children" id="mockTextChildren">
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg> Hash</div>
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Encode</div>
-                    <div class="mock-nav-item active" id="mockNavActive3"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Regex Tester</div>
-                    <div class="mock-nav-item"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> JSON Format</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Content area with 3 cycling scenes -->
-              <div class="mock-content">
-                <!-- Scene 1: Images to PDF -->
-                <div class="mock-scene active" id="mockScene1">
-                  <div class="mock-content-title">Images to PDF</div>
-                  <div class="mock-content-desc">Drag thumbnails to reorder pages</div>
-                  <div class="mock-dropzone">Drop images here or click to browse</div>
-                  <div class="mock-thumb-grid" id="mockThumbs">
-                    <div class="mock-thumb" id="mockThumb1">
-                      <div class="mock-thumb-num">1</div>
-                      <div class="mock-thumb-bar" style="background:#e06666"></div>
-                    </div>
-                    <div class="mock-thumb" id="mockThumb2">
-                      <div class="mock-thumb-num">2</div>
-                      <div class="mock-thumb-bar" style="background:#6fa8dc"></div>
-                    </div>
-                    <div class="mock-thumb" id="mockThumb3">
-                      <div class="mock-thumb-num">3</div>
-                      <div class="mock-thumb-bar" style="background:#93c47d"></div>
-                    </div>
-                    <div class="mock-thumb" id="mockThumb4">
-                      <div class="mock-thumb-num">4</div>
-                      <div class="mock-thumb-bar" style="background:#f6b26b"></div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Scene 2: Before / After comparison -->
-                <div class="mock-scene" id="mockScene2">
-                  <div class="mock-content-title">Convert Image</div>
-                  <div class="mock-content-desc">Before / After</div>
-                  <div class="mock-comparison">
-                    <div class="mock-compare-col">
-                      <div class="mock-compare-label">Original</div>
-                      <div class="mock-compare-img">
-                        <canvas id="mockCanvasOrig" width="180" height="120"></canvas>
-                      </div>
-                      <span class="mock-badge mock-badge-gray">PNG</span>
-                      <span class="mock-badge mock-badge-gray">2048 x 1536</span>
-                    </div>
-                    <div class="mock-compare-col">
-                      <div class="mock-compare-label">Converted</div>
-                      <div class="mock-compare-img">
-                        <canvas id="mockCanvasConv" width="180" height="120"></canvas>
-                      </div>
-                      <span class="mock-badge mock-badge-green">WEBP</span>
-                      <span class="mock-badge mock-badge-blue">800 x 600</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Scene 3: Regex Tester with matches -->
-                <div class="mock-scene" id="mockScene3">
-                  <div class="mock-content-title">Regex Tester</div>
-                  <div class="mock-content-desc">Test patterns and see all matches</div>
-                  <div style="margin-bottom:0.4rem">
-                    <div style="display:flex;gap:0.3rem;margin-bottom:0.3rem">
-                      <div style="flex:1;border:1px solid var(--mock-border);border-radius:4px;padding:0.25rem 0.4rem;font-family:var(--mono);font-size:0.6rem;color:var(--mock-accent);background:var(--mock-nav)">\b[A-Z][a-z]+\b</div>
-                      <div style="width:2.5rem;border:1px solid var(--mock-border);border-radius:4px;padding:0.25rem 0.4rem;font-family:var(--mono);font-size:0.6rem;color:var(--mock-text-dim);background:var(--mock-nav);text-align:center">gi</div>
-                    </div>
-                    <div style="border:1px solid var(--mock-border);border-radius:4px;padding:0.25rem 0.4rem;font-size:0.58rem;color:var(--mock-text-dim);background:var(--mock-nav);line-height:1.5">The <span style="background:rgba(34,139,230,0.25);border-radius:2px;padding:0 1px;color:#74c0fc">Quick</span> <span style="background:rgba(34,139,230,0.25);border-radius:2px;padding:0 1px;color:#74c0fc">Brown</span> <span style="background:rgba(34,139,230,0.25);border-radius:2px;padding:0 1px;color:#74c0fc">Fox</span> jumps over the <span style="background:rgba(34,139,230,0.25);border-radius:2px;padding:0 1px;color:#74c0fc">Lazy</span> <span style="background:rgba(34,139,230,0.25);border-radius:2px;padding:0 1px;color:#74c0fc">Dog</span></div>
-                  </div>
-                  <div style="border:1px solid var(--mock-border);border-radius:4px;padding:0.35rem 0.4rem;background:var(--mock-surface)">
-                    <div style="display:flex;align-items:center;gap:0.3rem;margin-bottom:0.3rem">
-                      <span style="font-size:0.62rem;font-weight:600">Matches</span>
-                      <span class="mock-badge mock-badge-blue">5 matches</span>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:0.2rem">
-                      <div style="padding:0.15rem 0.35rem;border:1px solid var(--mock-border);border-radius:3px;font-family:var(--mono);font-size:0.55rem;color:var(--mock-text)">Quick <span style="color:var(--mock-text-dim)">[4:9]</span></div>
-                      <div style="padding:0.15rem 0.35rem;border:1px solid var(--mock-border);border-radius:3px;font-family:var(--mono);font-size:0.55rem;color:var(--mock-text)">Brown <span style="color:var(--mock-text-dim)">[10:15]</span></div>
-                      <div style="padding:0.15rem 0.35rem;border:1px solid var(--mock-border);border-radius:3px;font-family:var(--mono);font-size:0.55rem;color:var(--mock-text)">Fox <span style="color:var(--mock-text-dim)">[16:19]</span></div>
-                      <div style="padding:0.15rem 0.35rem;border:1px solid var(--mock-border);border-radius:3px;font-family:var(--mono);font-size:0.55rem;color:var(--mock-text)">Lazy <span style="color:var(--mock-text-dim)">[35:39]</span></div>
-                      <div style="padding:0.15rem 0.35rem;border:1px solid var(--mock-border);border-radius:3px;font-family:var(--mono);font-size:0.55rem;color:var(--mock-text)">Dog <span style="color:var(--mock-text-dim)">[40:43]</span></div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Scene dots -->
-                <div class="mock-dots">
-                  <div class="mock-dot active" id="mockDot1"></div>
-                  <div class="mock-dot" id="mockDot2"></div>
-                  <div class="mock-dot" id="mockDot3"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <nav
+          class="nav-home"
+          id="navHome"
+          hidden
+          aria-label="Back to portfolio"
+        >
+          <a id="navBack" href="https://karantrehan3.github.io/" rel="noopener"
+            >&#8592; Back</a
+          ><a href="https://karantrehan3.github.io/" rel="noopener">Home</a>
+        </nav>
+        <a class="brand" href="#top"
+          ><span class="logo" aria-hidden="true"></span>Kiln</a
+        >
+        <nav class="links" aria-label="Sections">
+          <a href="#try">Try it</a><a href="#tools">Tools</a
+          ><a href="#privacy">Privacy</a><a href="#api">API</a
+          ><a href="#start">Run it</a>
+        </nav>
+        <a
+          class="icon-btn"
+          href="https://github.com/karantrehan3/kiln"
+          aria-label="Kiln on GitHub"
+          ><svg
+            class="ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+            />
+            <path d="M9 18c-4.51 2-5-2-7-2" /></svg
+        ></a>
+        <button
+          class="icon-btn"
+          id="themeToggle"
+          type="button"
+          aria-label="Switch theme"
+        >
+          <svg
+            class="ic when-light"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg
+          ><svg
+            class="ic when-dark"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
       </div>
     </header>
 
-    <main>
-      <!-- ════════ HOW IT WORKS ════════ -->
-      <section id="how" class="reveal" aria-labelledby="how-heading">
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
         <div class="wrap">
-          <p class="section-label">How it works</p>
-          <h2 id="how-heading">Three steps, any file type</h2>
-          <div class="how-grid">
-            <div class="how-step">
-              <div class="how-icon">&#128194;</div>
-              <h3>Upload</h3>
-              <p>Drag files onto the page or click to browse. Supports PDFs, images, and text.</p>
+          <div>
+            <p class="eyebrow">28 tools &#183; PDF &#183; Images &#183; Text</p>
+            <h1 id="hero-title">
+              Fire your files.<br /><i>Keep them yours.</i>
+            </h1>
+            <p class="lede">
+              Merge, split, compress, convert, hash and format, in a browser
+              tab. Most of Kiln's tools never upload anything; the few heavy
+              jobs go to a stateless API that keeps nothing.
+            </p>
+            <div class="actions">
+              <a class="btn fire" href="https://kiln-5r16.onrender.com/"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
+                  />
+                </svg>
+                Open Kiln</a
+              >
+              <a class="btn" href="#try"
+                >Try a tool here
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" /></svg
+              ></a>
             </div>
-            <div class="how-step">
-              <div class="how-icon">&#9881;&#65039;</div>
-              <h3>Process</h3>
-              <p>Choose your operation and settings. Most tools run entirely in your browser — nothing is uploaded; only a few heavier jobs use the stateless API.</p>
+            <ul class="trust">
+              <li>
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"
+                  />
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+                  <path
+                    d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"
+                  />
+                  <path d="m2 2 20 20" />
+                </svg>
+                No tracking, no ads
+              </li>
+              <li>
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                  />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                Nothing stored
+              </li>
+              <li>
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+                  />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
+                </svg>
+                Open source, MIT
+              </li>
+            </ul>
+          </div>
+          <div class="kiln" aria-hidden="true">
+            <div class="arch">
+              <div class="mouth"></div>
+              <div class="sparks"><i></i><i></i><i></i><i></i></div>
             </div>
-            <div class="how-step">
-              <div class="how-icon">&#128064;</div>
-              <h3>Preview &amp; Download</h3>
-              <p>See results inline — PDF previews, before/after comparisons, compression stats — then download.</p>
+            <div class="belt">
+              <span class="item raw d1"><b>PDF</b>report-2.pdf</span>
+              <span class="item raw d2"><b>PNG</b>scan.png</span>
+              <span class="item raw d3"><b>TXT</b>notes.json</span>
+              <span class="item done d1"><b>PDF</b>merged.pdf</span>
+              <span class="item done d2"><b>WEBP</b>scan.webp</span>
+              <span class="item done d3"><b>{ }</b>pretty.json</span>
+            </div>
+            <div class="stamp">
+              <span><b>28</b>tools,<br />most never<br />upload</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ════════ PRIVACY ════════ -->
-      <section id="privacy" class="reveal" aria-labelledby="privacy-heading">
+      <section id="try" aria-labelledby="try-title">
         <div class="wrap">
-          <p class="section-label">Privacy</p>
-          <h2 id="privacy-heading">Your files stay yours</h2>
-          <div class="how-grid">
-            <div class="how-step">
-              <div class="how-icon">&#128421;&#65039;</div>
-              <h3>Runs in your browser</h3>
-              <p>All text tools and most PDF and image operations run entirely on your device using native Web APIs. For these, files are never uploaded anywhere.</p>
+          <p class="kicker">Try it right here</p>
+          <h2 id="try-title">
+            These run in <i>this</i> tab. Watch the network panel.
+          </h2>
+          <p class="sub">
+            The same idea as Kiln's text tools: your input is processed by your
+            own browser and nothing is sent anywhere.
+          </p>
+          <div class="play reveal">
+            <div class="tabs" role="tablist" aria-label="Tools">
+              <button
+                role="tab"
+                aria-selected="true"
+                aria-controls="p-hash"
+                id="t-hash"
+              >
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="4" x2="20" y1="9" y2="9" />
+                  <line x1="4" x2="20" y1="15" y2="15" />
+                  <line x1="10" x2="8" y1="3" y2="21" />
+                  <line x1="16" x2="14" y1="3" y2="21" />
+                </svg>
+                Hash
+              </button>
+              <button
+                role="tab"
+                aria-selected="false"
+                aria-controls="p-regex"
+                id="t-regex"
+              >
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M17 3v10" />
+                  <path d="m12.67 5.5 8.66 5" />
+                  <path d="m12.67 10.5 8.66-5" />
+                  <path
+                    d="M9 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2z"
+                  />
+                </svg>
+                Regex tester
+              </button>
+              <button
+                role="tab"
+                aria-selected="false"
+                aria-controls="p-json"
+                id="t-json"
+              >
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"
+                  />
+                  <path
+                    d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"
+                  />
+                </svg>
+                JSON format
+              </button>
+              <p class="note">
+                <b>0 requests</b> are made by these demos. Kiln has 25 more.
+              </p>
             </div>
-            <div class="how-step">
-              <div class="how-icon">&#128465;&#65039;</div>
-              <h3>Nothing is stored</h3>
-              <p>The few operations that need the server (PDF compress, protect, unlock; some image formats) are processed in memory and discarded immediately — never written to disk or logged.</p>
-            </div>
-            <div class="how-step">
-              <div class="how-icon">&#128683;</div>
-              <h3>No tracking, ever</h3>
-              <p>No accounts, no analytics, no advertising cookies. Kiln is open source, so every claim here is verifiable in the code.</p>
-            </div>
-          </div>
-          <div class="hero-actions" style="margin-top: 2rem; justify-content: center;">
-            <a class="btn btn-ghost" href="https://kiln-5r16.onrender.com/privacy" target="_blank" rel="noopener">Privacy Policy &#8599;</a>
-            <a class="btn btn-ghost" href="https://kiln-5r16.onrender.com/terms" target="_blank" rel="noopener">Terms &#8599;</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- ════════ 28 TOOLS ════════ -->
-      <section id="tools" class="reveal" aria-labelledby="tools-heading">
-        <div class="wrap">
-          <p class="section-label">Capabilities</p>
-          <h2 id="tools-heading">28 Tools, 3 Categories</h2>
-          <div class="tool-grid">
-            <div class="tool-card tool-card--pdf">
-              <h3><span>&#128196;</span> PDF</h3>
-              <p class="tool-count">12 tools</p>
-              <ul class="tool-list">
-                <li>Unlock</li>
-                <li>Protect</li>
-                <li>Info</li>
-                <li>Extract Pages</li>
-                <li>Split</li>
-                <li>Merge</li>
-                <li>Rotate Pages</li>
-                <li>Add Watermark</li>
-                <li>Add Page Numbers</li>
-                <li>Images to PDF <span class="feat-badge feat-drag">drag-to-reorder</span></li>
-                <li>PDF to Images</li>
-                <li>Compress <span class="feat-badge feat-preview">live stats</span></li>
-              </ul>
-            </div>
-            <div class="tool-card tool-card--image">
-              <h3><span>&#128248;</span> Images</h3>
-              <p class="tool-count">7 tools</p>
-              <ul class="tool-list">
-                <li>Resize <span class="feat-badge feat-visual">visual resize</span></li>
-                <li>Crop</li>
-                <li>Rotate / Flip</li>
-                <li>Convert <span class="feat-badge feat-preview">before/after</span></li>
-                <li>Compress</li>
-                <li>Adjust</li>
-                <li>Info</li>
-              </ul>
-            </div>
-            <div class="tool-card tool-card--text">
-              <h3><span>&#128221;</span> Text</h3>
-              <p class="tool-count">9 tools</p>
-              <ul class="tool-list">
-                <li>Hash</li>
-                <li>Encode <span class="feat-badge feat-copy">copy-to-clipboard</span></li>
-                <li>Decode</li>
-                <li>Diff <span class="feat-badge feat-live">live diff</span></li>
-                <li>Regex Tester <span class="feat-badge feat-live">live matching</span></li>
-                <li>JSON Format</li>
-                <li>JSON Minify</li>
-                <li>CSV&#8596;JSON</li>
-                <li>Generate</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ════════ ALSO AN API ════════ -->
-      <section id="api" class="reveal" aria-labelledby="api-heading">
-        <div class="wrap">
-          <p class="section-label">API Reference</p>
-          <h2 id="api-heading">Also a REST API</h2>
-          <div class="api-intro">
-            <div class="api-intro-text">
-              <h3>Every tool is also an endpoint</h3>
-              <p>Prefer automation or self-hosting? Every operation is exposed as a rate-limited REST API — use curl, Postman, or any HTTP client. Interactive Swagger docs are available at <code style="font-family:var(--mono);font-size:0.85rem;background:var(--accent-subtle);border-radius:4px;padding:0.1rem 0.35rem;color:var(--accent)">/docs</code> when running in debug mode.</p>
-            </div>
-            <div class="terminal">
-              <div class="terminal-bar">
-                <span class="terminal-dot terminal-dot--r"></span>
-                <span class="terminal-dot terminal-dot--y"></span>
-                <span class="terminal-dot terminal-dot--g"></span>
-                <span class="terminal-title">bash</span>
+            <div
+              class="panel"
+              role="tabpanel"
+              id="p-hash"
+              aria-labelledby="t-hash"
+            >
+              <div class="row">
+                <div>
+                  <label for="hashIn">Text</label
+                  ><input id="hashIn" value="kiln keeps nothing" />
+                </div>
+                <div>
+                  <label for="hashAlg">Algorithm</label
+                  ><select id="hashAlg">
+                    <option>SHA-256</option>
+                    <option>SHA-1</option>
+                    <option>SHA-384</option>
+                    <option>SHA-512</option>
+                  </select>
+                </div>
               </div>
-              <div class="terminal-body">
-                <pre><span class="t-prompt">$</span> curl <span class="t-flag">-X POST</span> localhost:4001/api/v1/pdf/merge \
-    <span class="t-flag">-F</span> <span class="t-str">"files=@doc1.pdf"</span> <span class="t-flag">-F</span> <span class="t-str">"files=@doc2.pdf"</span> \
-    <span class="t-flag">-o</span> merged.pdf
+              <div class="out" id="hashOut" aria-live="polite"></div>
+            </div>
+            <div
+              class="panel"
+              role="tabpanel"
+              id="p-regex"
+              aria-labelledby="t-regex"
+              hidden
+            >
+              <div class="row">
+                <div>
+                  <label for="reIn">Pattern</label
+                  ><input
+                    id="reIn"
+                    value="\b[A-Z][a-z]+\b"
+                    spellcheck="false"
+                  />
+                </div>
+                <div>
+                  <label for="reFlags">Flags</label
+                  ><input id="reFlags" value="g" spellcheck="false" />
+                </div>
+              </div>
+              <label for="reText">Test text</label>
+              <textarea id="reText" rows="3" spellcheck="false">
+The Quick Brown Fox jumps over the Lazy Dog</textarea>
+              <div
+                class="hl"
+                id="reOut"
+                aria-live="polite"
+                style="margin-top: 0.8rem"
+              ></div>
+              <div class="count" id="reCount"></div>
+            </div>
+            <div
+              class="panel"
+              role="tabpanel"
+              id="p-json"
+              aria-labelledby="t-json"
+              hidden
+            >
+              <label for="jsonIn">JSON</label>
+              <textarea id="jsonIn" rows="3" spellcheck="false">
+{"tool":"kiln","tools":28,"uploads":false,"categories":["pdf","images","text"]}</textarea>
+              <pre
+                class="out"
+                id="jsonOut"
+                aria-live="polite"
+                style="white-space: pre-wrap"
+              ></pre>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<span class="t-ok">&#10003; 200 OK &#8212; merged.pdf (340 KB, 8 pages)</span></pre>
+      <section id="tools" aria-labelledby="tools-title">
+        <div class="wrap">
+          <p class="kicker">The shelves</p>
+          <h2 id="tools-title">
+            Twenty-eight tools, <i>three kinds of clay.</i>
+          </h2>
+          <p class="sub">
+            Highlighted tools have a live preview: drag to reorder pages, see
+            before and after, watch matches and diffs update as you type.
+          </p>
+          <div class="shelves">
+            <article class="shelf reveal">
+              <span class="num" aria-hidden="true">12</span>
+              <h3>
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+                  />
+                  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                </svg>
+                PDF
+              </h3>
+              <p>Everything you'd reach for a paid PDF app for.</p>
+              <div class="chips">
+                <span>Unlock</span><span>Protect</span><span>Info</span
+                ><span>Extract pages</span><span>Split</span><span>Merge</span
+                ><span>Rotate pages</span><span>Watermark</span
+                ><span>Page numbers</span><span class="star">Images to PDF</span
+                ><span>PDF to images</span><span class="star">Compress</span>
+              </div>
+            </article>
+            <article class="shelf reveal">
+              <span class="num" aria-hidden="true">7</span>
+              <h3>
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+                Images
+              </h3>
+              <p>Resize, crop and convert without a desktop editor.</p>
+              <div class="chips">
+                <span class="star">Resize</span><span>Crop</span
+                ><span>Rotate / flip</span><span class="star">Convert</span
+                ><span>Compress</span><span>Adjust</span><span>Info</span>
+              </div>
+            </article>
+            <article class="shelf reveal">
+              <span class="num" aria-hidden="true">9</span>
+              <h3>
+                <svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="4 7 4 4 20 4 20 7" />
+                  <line x1="9" x2="15" y1="20" y2="20" />
+                  <line x1="12" x2="12" y1="4" y2="20" />
+                </svg>
+                Text
+              </h3>
+              <p>The developer drawer: hashes, encodings, JSON and diffs.</p>
+              <div class="chips">
+                <span>Hash</span><span>Encode</span><span>Decode</span
+                ><span class="star">Diff</span
+                ><span class="star">Regex tester</span><span>JSON format</span
+                ><span>JSON minify</span><span>CSV to JSON</span
+                ><span>Generate</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap">
+          <p class="kicker">Privacy</p>
+          <h2 id="privacy-title">Where your file goes, <i>exactly.</i></h2>
+          <p class="sub">
+            Kiln is open source, so every line below can be checked in the code.
+          </p>
+          <div class="paths reveal">
+            <div class="path local">
+              <span class="badge"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                In your browser</span
+              >
+              <h3>Most tools</h3>
+              <p>
+                All text tools and most PDF and image operations run on your
+                device with native Web APIs. The file is never uploaded.
+              </p>
+              <div class="flow">your file<i></i>your tab<i></i>download</div>
+            </div>
+            <div class="path server">
+              <span class="badge"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="20" height="8" x="2" y="2" rx="2" />
+                  <rect width="20" height="8" x="2" y="14" rx="2" />
+                  <line x1="6" x2="6.01" y1="6" y2="6" />
+                  <line x1="6" x2="6.01" y1="18" y2="18" />
+                </svg>
+                Stateless API</span
+              >
+              <h3>A few heavy jobs</h3>
+              <p>
+                PDF compress, protect and unlock, and some image formats, are
+                processed in memory on the server and discarded at once, never
+                written to disk or logged.
+              </p>
+              <div class="flow">file<i></i>memory<i></i>result</div>
+            </div>
+            <div class="path never">
+              <span class="badge"
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"
+                  />
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+                  <path
+                    d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"
+                  />
+                  <path d="m2 2 20 20" />
+                </svg>
+                Never</span
+              >
+              <h3>Tracking</h3>
+              <p>
+                No accounts, no analytics, no advertising cookies. There is
+                nothing to opt out of.
+              </p>
+              <div class="flow">you<i></i>&#8212;<i></i>nobody</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="api" aria-labelledby="api-title">
+        <div class="wrap">
+          <p class="kicker">Also a REST API</p>
+          <h2 id="api-title">Every tool is <i>also an endpoint.</i></h2>
+          <p class="sub">
+            Script it with curl, Postman or any HTTP client. Rate-limited, with
+            Swagger docs at <code>/docs</code> in debug mode.
+          </p>
+          <div class="api">
+            <div class="term reveal">
+              <div class="term-bar"><i></i><i></i><i></i><span>bash</span></div>
+              <pre><code><span class="c-c"># merge two PDFs</span>
+curl -X POST localhost:4001/api/v1/pdf/merge \
+  -F <span class="c-f">"files=@doc1.pdf"</span> -F <span class="c-f">"files=@doc2.pdf"</span> \
+  -o merged.pdf
+<span class="c-ok">200 OK  merged.pdf</span>
+
+<span class="c-c"># hash some text</span>
+curl -X POST localhost:4001/api/v1/text/hash \
+  -H <span class="c-f">"Content-Type: application/json"</span> \
+  -d <span class="c-f">'{"text": "hello", "algorithm": "sha256"}'</span></code></pre>
+            </div>
+            <div class="reveal">
+              <div class="ep-tabs" role="tablist" aria-label="Endpoint groups">
+                <button role="tab" aria-selected="true" data-ep="pdf">
+                  PDF &#183; 12
+                </button>
+                <button role="tab" aria-selected="false" data-ep="image">
+                  Images &#183; 8
+                </button>
+                <button role="tab" aria-selected="false" data-ep="text">
+                  Text &#183; 11
+                </button>
+              </div>
+              <div class="eps">
+                <table data-ep="pdf">
+                  <tbody>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/unlock</td>
+                      <td>Unlock a password-protected PDF</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/protect</td>
+                      <td>Add password protection</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/info</td>
+                      <td>Page count, encryption status, metadata</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/subset</td>
+                      <td>Extract a page range</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/split</td>
+                      <td>Split into single pages (ZIP)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/merge</td>
+                      <td>Merge several PDFs</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/rotate</td>
+                      <td>Rotate pages by 90, 180 or 270</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/watermark</td>
+                      <td>Add a text watermark</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/pdf/add-page-numbers
+                      </td>
+                      <td>Stamp page numbers</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/pdf/from-images
+                      </td>
+                      <td>Turn images into a PDF</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/to-images</td>
+                      <td>Turn pages into images (ZIP)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/pdf/compress</td>
+                      <td>Compress a PDF</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table data-ep="image" hidden>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/image/resize/file
+                      </td>
+                      <td>Resize, keeping or freeing the aspect ratio</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/image/crop/file
+                      </td>
+                      <td>Crop to coordinates</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/image/rotate/file
+                      </td>
+                      <td>Rotate and flip</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/image/convert/file
+                      </td>
+                      <td>Convert between formats</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/image/compress/file
+                      </td>
+                      <td>Shrink the file size</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/image/adjust/file
+                      </td>
+                      <td>Brightness, contrast, saturation</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/image/info/file
+                      </td>
+                      <td>Dimensions and metadata</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m get">GET</span>/api/v1/image/formats
+                      </td>
+                      <td>List supported formats</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table data-ep="text" hidden>
+                  <tbody>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/text/hash</td>
+                      <td>Hash text (MD5, SHA-256 and more)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/text/encode</td>
+                      <td>Base64, URL or HTML encode</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/text/decode</td>
+                      <td>Base64, URL or HTML decode</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/text/diff</td>
+                      <td>Compare two texts</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/text/regex</td>
+                      <td>Test a regular expression</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/text/json/format
+                      </td>
+                      <td>Pretty-print JSON</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m">POST</span>/api/v1/text/json/minify
+                      </td>
+                      <td>Minify JSON</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/text/csv-json</td>
+                      <td>Convert CSV to JSON</td>
+                    </tr>
+                    <tr>
+                      <td><span class="m">POST</span>/api/v1/text/generate</td>
+                      <td>Generate UUIDs or lorem ipsum</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m get">GET</span>/api/v1/text/algorithms
+                      </td>
+                      <td>List hash algorithms</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="m get">GET</span>/api/v1/text/encodings
+                      </td>
+                      <td>List encodings</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
-
-          <!-- Tabbed endpoint tables -->
-          <div class="tabs-bar" role="tablist" aria-label="API category">
-            <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-pdf" id="tab-pdf">PDF</button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-image" id="tab-image">Images</button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-text" id="tab-text">Text</button>
-          </div>
-
-          <div id="panel-pdf" class="tab-panel active" role="tabpanel" aria-labelledby="tab-pdf">
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th></tr></thead>
-                <tbody>
-                  <tr><td class="ep-path">/unlock</td><td><span class="method-badge method-post">POST</span></td><td>Unlock a password-protected PDF</td></tr>
-                  <tr><td class="ep-path">/protect</td><td><span class="method-badge method-post">POST</span></td><td>Add password protection</td></tr>
-                  <tr><td class="ep-path">/info</td><td><span class="method-badge method-post">POST</span></td><td>Get page count, encryption status, metadata</td></tr>
-                  <tr><td class="ep-path">/subset</td><td><span class="method-badge method-post">POST</span></td><td>Extract a page range</td></tr>
-                  <tr><td class="ep-path">/split</td><td><span class="method-badge method-post">POST</span></td><td>Split into individual pages (ZIP)</td></tr>
-                  <tr><td class="ep-path">/merge</td><td><span class="method-badge method-post">POST</span></td><td>Merge multiple PDFs</td></tr>
-                  <tr><td class="ep-path">/rotate</td><td><span class="method-badge method-post">POST</span></td><td>Rotate pages by 90/180/270&deg;</td></tr>
-                  <tr><td class="ep-path">/watermark</td><td><span class="method-badge method-post">POST</span></td><td>Add text watermark</td></tr>
-                  <tr><td class="ep-path">/add-page-numbers</td><td><span class="method-badge method-post">POST</span></td><td>Stamp page numbers</td></tr>
-                  <tr><td class="ep-path">/from-images</td><td><span class="method-badge method-post">POST</span></td><td>Convert images to PDF</td></tr>
-                  <tr><td class="ep-path">/to-images</td><td><span class="method-badge method-post">POST</span></td><td>Convert pages to images (ZIP)</td></tr>
-                  <tr><td class="ep-path">/compress</td><td><span class="method-badge method-post">POST</span></td><td>Compress a PDF</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="panel-image" class="tab-panel" role="tabpanel" aria-labelledby="tab-image">
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th></tr></thead>
-                <tbody>
-                  <tr><td class="ep-path">/resize/file</td><td><span class="method-badge method-post">POST</span></td><td>Resize with aspect ratio control</td></tr>
-                  <tr><td class="ep-path">/crop/file</td><td><span class="method-badge method-post">POST</span></td><td>Crop to coordinates</td></tr>
-                  <tr><td class="ep-path">/rotate/file</td><td><span class="method-badge method-post">POST</span></td><td>Rotate and flip</td></tr>
-                  <tr><td class="ep-path">/convert/file</td><td><span class="method-badge method-post">POST</span></td><td>Convert between formats</td></tr>
-                  <tr><td class="ep-path">/compress/file</td><td><span class="method-badge method-post">POST</span></td><td>Reduce file size</td></tr>
-                  <tr><td class="ep-path">/adjust/file</td><td><span class="method-badge method-post">POST</span></td><td>Brightness, contrast, saturation</td></tr>
-                  <tr><td class="ep-path">/info/file</td><td><span class="method-badge method-post">POST</span></td><td>Get dimensions and metadata</td></tr>
-                  <tr><td class="ep-path">/formats</td><td><span class="method-badge method-get">GET</span></td><td>List supported formats</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="panel-text" class="tab-panel" role="tabpanel" aria-labelledby="tab-text">
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th></tr></thead>
-                <tbody>
-                  <tr><td class="ep-path">/hash</td><td><span class="method-badge method-post">POST</span></td><td>Hash text (MD5, SHA-256, etc.)</td></tr>
-                  <tr><td class="ep-path">/encode</td><td><span class="method-badge method-post">POST</span></td><td>Base64/URL/HTML encode</td></tr>
-                  <tr><td class="ep-path">/decode</td><td><span class="method-badge method-post">POST</span></td><td>Base64/URL/HTML decode</td></tr>
-                  <tr><td class="ep-path">/diff</td><td><span class="method-badge method-post">POST</span></td><td>Compare two texts</td></tr>
-                  <tr><td class="ep-path">/regex</td><td><span class="method-badge method-post">POST</span></td><td>Test regex patterns</td></tr>
-                  <tr><td class="ep-path">/json/format</td><td><span class="method-badge method-post">POST</span></td><td>Pretty-print JSON</td></tr>
-                  <tr><td class="ep-path">/json/minify</td><td><span class="method-badge method-post">POST</span></td><td>Minify JSON</td></tr>
-                  <tr><td class="ep-path">/csv-json</td><td><span class="method-badge method-post">POST</span></td><td>Convert CSV&#8596;JSON</td></tr>
-                  <tr><td class="ep-path">/generate</td><td><span class="method-badge method-post">POST</span></td><td>Generate UUIDs or Lorem ipsum</td></tr>
-                  <tr><td class="ep-path">/algorithms</td><td><span class="method-badge method-get">GET</span></td><td>List hash algorithms</td></tr>
-                  <tr><td class="ep-path">/encodings</td><td><span class="method-badge method-get">GET</span></td><td>List encoding types</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- ════════ QUICK START ════════ -->
-      <section id="quick-start" class="reveal" aria-labelledby="qs-heading">
+      <section id="start" aria-labelledby="start-title">
         <div class="wrap">
-          <p class="section-label">Get Started</p>
-          <h2 id="qs-heading">Quick Start</h2>
-          <div class="qs-grid">
-            <div class="qs-card">
-              <h3>&#128051; Docker</h3>
-              <p class="qs-desc">Build and start both services with one command.</p>
-              <div class="qs-cmd">make start<button class="qs-copy" data-copy="make start" aria-label="Copy Docker command">Copy</button></div>
-              <p class="qs-ports">UI at <code>localhost:4002</code> &middot; API at <code>localhost:4001</code></p>
+          <p class="kicker">Run it yourself</p>
+          <h2 id="start-title">Your own kiln, <i>one command.</i></h2>
+          <div class="start">
+            <article class="reveal">
+              <h3>Docker</h3>
+              <p>Build and start both services.</p>
+              <div class="cmd">
+                <span class="ps">$</span><code id="c1">make start</code
+                ><button class="copy" type="button" data-copy="c1">
+                  <svg
+                    class="ic"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect width="14" height="14" x="8" y="8" rx="2" />
+                    <path
+                      d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                    /></svg
+                  ><span>Copy</span>
+                </button>
+              </div>
+              <div class="ports">
+                <span>UI <b>:4002</b></span
+                ><span>API <b>:4001</b></span>
+              </div>
+            </article>
+            <article class="reveal">
+              <h3>Local development</h3>
+              <p>Install everything, then run both with hot reload.</p>
+              <div class="cmd">
+                <span class="ps">$</span><code id="c2">make install</code
+                ><button class="copy" type="button" data-copy="c2">
+                  <svg
+                    class="ic"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect width="14" height="14" x="8" y="8" rx="2" />
+                    <path
+                      d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                    /></svg
+                  ><span>Copy</span>
+                </button>
+              </div>
+              <div class="cmd">
+                <span class="ps">$</span><code id="c3">make dev</code
+                ><button class="copy" type="button" data-copy="c3">
+                  <svg
+                    class="ic"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect width="14" height="14" x="8" y="8" rx="2" />
+                    <path
+                      d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                    /></svg
+                  ><span>Copy</span>
+                </button>
+              </div>
+              <div class="ports">
+                <span>UI <b>:3000</b></span
+                ><span>API <b>:4001</b></span>
+              </div>
+            </article>
+          </div>
+          <div class="arch-diag reveal">
+            <div class="box">
+              <b>client/</b><small>React 19 &#183; Vite &#183; Mantine</small>
             </div>
-            <div class="qs-card">
-              <h3>&#128187; Local Dev</h3>
-              <p class="qs-desc">Install dependencies and start with hot-reload.</p>
-              <div class="qs-cmd">make install &amp;&amp; make dev<button class="qs-copy" data-copy="make install && make dev" aria-label="Copy local dev command">Copy</button></div>
-              <p class="qs-ports">UI at <code>localhost:3000</code> &middot; API at <code>localhost:4001</code></p>
+            <span class="wire">&#8592; REST &#8594;</span>
+            <div class="box">
+              <b>server/</b><small>FastAPI &#183; Python 3.13</small>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- ════════ ARCHITECTURE ════════ -->
-      <section id="architecture" class="reveal" aria-labelledby="arch-heading">
-        <div class="wrap">
-          <p class="section-label">Architecture</p>
-          <h2 id="arch-heading">Monorepo structure</h2>
-          <div class="arch-wrap">
-            <div class="arch-block">
-              <pre><span class="a-box">&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;</span>     <span class="a-box">&#9484;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;</span>
-<span class="a-box">&#9474;</span>   <span class="a-label">client/</span>   <span class="a-box">&#9474;</span> <span class="a-arrow">&#9472;&#9472;&#9654;</span> <span class="a-box">&#9474;</span>   <span class="a-label">server/</span>    <span class="a-box">&#9474;</span>
-<span class="a-box">&#9474;</span>  <span class="a-port">React+Vite</span> <span class="a-box">&#9474;</span>     <span class="a-box">&#9474;</span>   <span class="a-port">FastAPI</span>    <span class="a-box">&#9474;</span>
-<span class="a-box">&#9474;</span>  <span class="a-port">Port 3000</span>  <span class="a-box">&#9474;</span>     <span class="a-box">&#9474;</span>   <span class="a-port">Port 4001</span>   <span class="a-box">&#9474;</span>
-<span class="a-box">&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;</span>     <span class="a-box">&#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9496;</span>
-        <span class="a-docker">&#9492;&#9472;&#9472;&#9472; Docker Compose &#9472;&#9472;&#9472;&#9496;</span></pre>
-            </div>
+          <div class="stack">
+            <span>Python 3.13</span><span>FastAPI</span><span>React 19</span
+            ><span>TypeScript</span><span>Mantine</span
+            ><span>Docker Compose</span>
           </div>
         </div>
       </section>
@@ -1689,248 +2032,192 @@
 
     <footer>
       <div class="wrap">
-        <div class="tech-badges">
-          <span class="tech-badge">Python 3.13</span>
-          <span class="tech-badge">FastAPI</span>
-          <span class="tech-badge">React 19</span>
-          <span class="tech-badge">TypeScript</span>
-          <span class="tech-badge">Mantine v9</span>
-          <span class="tech-badge">Docker</span>
-        </div>
-        <p>
-          <a href="https://github.com/karantrehan3/kiln" target="_blank" rel="noopener">GitHub</a>
-          &middot;
-          <a href="https://github.com/karantrehan3/kiln/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>
-          &middot;
-          <a href="https://kiln-5r16.onrender.com/privacy" target="_blank" rel="noopener">Privacy</a>
-          &middot;
-          <a href="https://kiln-5r16.onrender.com/terms" target="_blank" rel="noopener">Terms</a>
-        </p>
-        <p>&copy; 2026 Karan Trehan</p>
+        <span>Kiln &#183; MIT licence &#183; &#169; 2026 Karan Trehan</span>
+        <span
+          ><a href="https://github.com/karantrehan3/kiln">GitHub</a> &#183;
+          <a href="https://kiln-5r16.onrender.com/privacy">Privacy</a> &#183;
+          <a href="https://kiln-5r16.onrender.com/terms">Terms</a> &#183;
+          <a href="https://github.com/karantrehan3/kiln/blob/master/LICENSE"
+            >Licence</a
+          ></span
+        >
       </div>
     </footer>
 
     <script>
       (function () {
-        /* ── Theme toggle ── */
-        var themeToggle = document.getElementById('themeToggle');
-        function getEffectiveTheme() {
-          var explicit = document.documentElement.getAttribute('data-theme');
-          if (explicit) return explicit;
-          return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
-        function updateToggleIcon() {
-          var theme = getEffectiveTheme();
-          themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
-          themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-        }
-        themeToggle.addEventListener('click', function () {
-          var next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', next);
-          localStorage.setItem('theme', next);
-          updateToggleIcon();
-        });
-        updateToggleIcon();
-
-        /* ── Portfolio nav ── */
-        if (new URLSearchParams(location.search).get('ref') === 'portfolio') {
-          var nav = document.getElementById('navHome');
-          if (nav) nav.removeAttribute('hidden');
-          document.body.classList.add('has-nav');
-          var back = document.getElementById('navBack');
-          if (back) back.addEventListener('click', function (e) {
-            if (document.referrer && history.length > 1) { e.preventDefault(); history.back(); }
-          });
-        }
-
-        /* ── Configurable timing (ms) ── */
-        var SCENE_DISPLAY = 2500;
-        var INITIAL_DELAY = 800;
-        var DRAG_ANIM_DELAY = 400;
-        var DRAG_DURATION = 800;
-        var COPY_FEEDBACK = 1500;
-
-        /* ── Mock app scene cycling ── */
-        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var scenes = [
-          document.getElementById('mockScene1'),
-          document.getElementById('mockScene2'),
-          document.getElementById('mockScene3')
-        ];
-        var dots = [
-          document.getElementById('mockDot1'),
-          document.getElementById('mockDot2'),
-          document.getElementById('mockDot3')
-        ];
-        var navGroups = {
-          pdf: document.getElementById('mockNavPdf'),
-          images: document.getElementById('mockNavImages'),
-          text: document.getElementById('mockNavText')
-        };
-        var activeItems = [
-          document.getElementById('mockNavActive1'),
-          document.getElementById('mockNavActive2'),
-          document.getElementById('mockNavActive3')
-        ];
-        var currentScene = 0;
-
-        function showScene(idx) {
-          scenes.forEach(function (s, i) {
-            s.classList.toggle('active', i === idx);
-          });
-          dots.forEach(function (d, i) {
-            d.classList.toggle('active', i === idx);
-          });
-          /* Update sidebar to match */
-          var groups = ['pdf', 'images', 'text'];
-          groups.forEach(function (g, i) {
-            if (i === idx) {
-              navGroups[g].classList.remove('mock-nav-collapsed');
-            } else {
-              navGroups[g].classList.add('mock-nav-collapsed');
-            }
-          });
-          activeItems.forEach(function (a, i) {
-            if (a) a.classList.toggle('active', i === idx);
-          });
-        }
-
-        /* Drag animation for scene 1 thumbnails */
-        var thumb2 = document.getElementById('mockThumb2');
-        var thumb3 = document.getElementById('mockThumb3');
-        function animateDrag() {
-          if (!thumb2 || !thumb3) return;
-          /* Simulate dragging thumb 3 to position 2 */
-          thumb3.classList.add('dragging');
-          setTimeout(function () {
-            thumb3.classList.remove('dragging');
-            /* Swap numbers */
-            var grid = document.getElementById('mockThumbs');
-            if (grid && grid.children.length >= 3) {
-              var n2 = grid.children[1].querySelector('.mock-thumb-num');
-              var n3 = grid.children[2].querySelector('.mock-thumb-num');
-              if (n2 && n3) {
-                var t = n2.textContent;
-                n2.textContent = n3.textContent;
-                n3.textContent = t;
-                /* Swap colors */
-                var b2 = grid.children[1].querySelector('.mock-thumb-bar');
-                var b3 = grid.children[2].querySelector('.mock-thumb-bar');
-                if (b2 && b3) {
-                  var c = b2.style.background;
-                  b2.style.background = b3.style.background;
-                  b3.style.background = c;
-                }
+        var reduceMotion = matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (new URLSearchParams(location.search).get("ref") === "portfolio") {
+          document.getElementById("navHome").hidden = false;
+          document
+            .getElementById("navBack")
+            .addEventListener("click", function (e) {
+              if (document.referrer && history.length > 1) {
+                e.preventDefault();
+                history.back();
               }
-            }
-          }, DRAG_DURATION);
+            });
+        }
+        var root = document.documentElement;
+        var tt = document.getElementById("themeToggle");
+        if (tt)
+          tt.addEventListener("click", function () {
+            var next =
+              root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            localStorage.setItem("theme", next);
+          });
+        document.querySelectorAll("[data-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var text = document.getElementById(btn.dataset.copy).textContent;
+            navigator.clipboard.writeText(text).then(function () {
+              var label = btn.querySelector("span");
+              label.textContent = "Copied";
+              btn.classList.add("done");
+              setTimeout(function () {
+                label.textContent = "Copy";
+                btn.classList.remove("done");
+              }, 1500);
+            });
+          });
+        });
+        var items = document.querySelectorAll(".reveal");
+        if (reduceMotion || !("IntersectionObserver" in window)) {
+          items.forEach(function (el) {
+            el.classList.add("visible");
+          });
+        } else {
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                e.target.classList.add("visible");
+                io.unobserve(e.target);
+              });
+            },
+            { threshold: 0.12 },
+          );
+          items.forEach(function (el) {
+            io.observe(el);
+          });
         }
 
-        function cycleScenes() {
-          if (reduceMotion) {
-            /* Show all scenes as first one */
-            showScene(0);
+        // Tabs
+        var tabs = document.querySelectorAll(".tabs [role=tab]");
+        tabs.forEach(function (t) {
+          t.addEventListener("click", function () {
+            tabs.forEach(function (o) {
+              var on = o === t;
+              o.setAttribute("aria-selected", String(on));
+              document.getElementById(o.getAttribute("aria-controls")).hidden =
+                !on;
+            });
+          });
+        });
+        var epBtns = document.querySelectorAll(".ep-tabs button");
+        epBtns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            epBtns.forEach(function (o) {
+              o.setAttribute("aria-selected", String(o === b));
+            });
+            document.querySelectorAll(".eps table").forEach(function (t) {
+              t.hidden = t.dataset.ep !== b.dataset.ep;
+            });
+          });
+        });
+
+        // Hash, with the browser's own Web Crypto
+        var hashIn = document.getElementById("hashIn"),
+          hashAlg = document.getElementById("hashAlg"),
+          hashOut = document.getElementById("hashOut");
+        var runHash = function () {
+          if (!window.crypto || !crypto.subtle) {
+            hashOut.textContent = "Web Crypto needs a secure page (https).";
             return;
           }
-          /* Animate current scene */
-          if (currentScene === 0) animateDrag();
-          setTimeout(function () {
-            currentScene = (currentScene + 1) % 3;
-            showScene(currentScene);
-            if (currentScene === 0) {
-              setTimeout(animateDrag, DRAG_ANIM_DELAY);
+          crypto.subtle
+            .digest(hashAlg.value, new TextEncoder().encode(hashIn.value))
+            .then(function (buf) {
+              var hex = Array.from(new Uint8Array(buf))
+                .map(function (b) {
+                  return b.toString(16).padStart(2, "0");
+                })
+                .join("");
+              hashOut.replaceChildren();
+              var k = document.createElement("span");
+              k.className = "k";
+              k.textContent = hashAlg.value.toLowerCase() + "  ";
+              hashOut.append(k, document.createTextNode(hex));
+            });
+        };
+        hashIn.addEventListener("input", runHash);
+        hashAlg.addEventListener("change", runHash);
+        runHash();
+
+        // Regex tester: matches are highlighted with text nodes only, never innerHTML
+        var reIn = document.getElementById("reIn"),
+          reFlags = document.getElementById("reFlags"),
+          reText = document.getElementById("reText"),
+          reOut = document.getElementById("reOut"),
+          reCount = document.getElementById("reCount");
+        var MAX_MATCHES = 500;
+        var runRegex = function () {
+          var text = reText.value,
+            re;
+          reOut.replaceChildren();
+          try {
+            var flags = reFlags.value.replace(/[^gimsuy]/g, "");
+            re = new RegExp(
+              reIn.value,
+              flags.indexOf("g") < 0 ? flags + "g" : flags,
+            );
+          } catch (e) {
+            reOut.textContent = text;
+            reCount.textContent = "Invalid pattern: " + e.message;
+            return;
+          }
+          var last = 0,
+            n = 0,
+            m;
+          while ((m = re.exec(text)) && n < MAX_MATCHES) {
+            if (m[0] === "") {
+              re.lastIndex++;
+              continue;
             }
-            setTimeout(cycleScenes, SCENE_DISPLAY);
-          }, SCENE_DISPLAY);
-        }
-
-        showScene(0);
-        if (!reduceMotion) {
-          setTimeout(function () {
-            animateDrag();
-            setTimeout(cycleScenes, SCENE_DISPLAY);
-          }, INITIAL_DELAY);
-        }
-
-        /* ── Draw mock canvases for scene 2 ── */
-        function drawMockImage(canvasId, isSmaller) {
-          var canvas = document.getElementById(canvasId);
-          if (!canvas) return;
-          var ctx = canvas.getContext('2d');
-          var w = canvas.width;
-          var h = canvas.height;
-          /* Sky */
-          var skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.6);
-          skyGrad.addColorStop(0, '#2c2e33');
-          skyGrad.addColorStop(1, '#3b3d44');
-          ctx.fillStyle = skyGrad;
-          ctx.fillRect(0, 0, w, h * 0.6);
-          /* Ground */
-          ctx.fillStyle = '#373a40';
-          ctx.fillRect(0, h * 0.6, w, h * 0.4);
-          /* Mountains */
-          ctx.fillStyle = '#4a4d54';
-          ctx.beginPath();
-          ctx.moveTo(0, h * 0.6);
-          ctx.lineTo(w * 0.25, h * 0.3);
-          ctx.lineTo(w * 0.5, h * 0.55);
-          ctx.lineTo(w * 0.75, h * 0.25);
-          ctx.lineTo(w, h * 0.5);
-          ctx.lineTo(w, h * 0.6);
-          ctx.closePath();
-          ctx.fill();
-          /* Sun */
-          ctx.beginPath();
-          ctx.arc(w * 0.8, h * 0.2, isSmaller ? 8 : 12, 0, Math.PI * 2);
-          ctx.fillStyle = isSmaller ? '#51cf66' : '#fab005';
-          ctx.fill();
-        }
-        drawMockImage('mockCanvasOrig', false);
-        drawMockImage('mockCanvasConv', true);
-
-        /* ── Tabs ── */
-        var tabs = document.querySelectorAll('.tab-btn');
-        tabs.forEach(function (tab) {
-          tab.addEventListener('click', function () {
-            tabs.forEach(function (t) {
-              t.setAttribute('aria-selected', 'false');
-              document.getElementById(t.getAttribute('aria-controls')).classList.remove('active');
-            });
-            tab.setAttribute('aria-selected', 'true');
-            document.getElementById(tab.getAttribute('aria-controls')).classList.add('active');
-          });
-          tab.addEventListener('keydown', function (e) {
-            var idx = Array.from(tabs).indexOf(tab);
-            var next = -1;
-            if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-            else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
-            if (next >= 0) { e.preventDefault(); tabs[next].click(); tabs[next].focus(); }
-          });
+            reOut.append(document.createTextNode(text.slice(last, m.index)));
+            var mark = document.createElement("mark");
+            mark.textContent = m[0];
+            reOut.append(mark);
+            last = m.index + m[0].length;
+            n++;
+          }
+          reOut.append(document.createTextNode(text.slice(last)));
+          reCount.textContent = n + (n === 1 ? " match" : " matches");
+        };
+        [reIn, reFlags, reText].forEach(function (el) {
+          el.addEventListener("input", runRegex);
         });
+        runRegex();
 
-        /* ── Copy buttons ── */
-        document.querySelectorAll('.qs-copy').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var text = btn.getAttribute('data-copy');
-            navigator.clipboard.writeText(text).then(function () {
-              btn.textContent = 'Copied!';
-              btn.classList.add('copied');
-              setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, COPY_FEEDBACK);
-            });
-          });
-        });
-
-        /* ── Scroll reveal ── */
-        if (!reduceMotion && 'IntersectionObserver' in window) {
-          var obs = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
-            });
-          }, { threshold: 0.12 });
-          document.querySelectorAll('.reveal').forEach(function (el) { obs.observe(el); });
-        } else {
-          document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
-        }
+        // JSON format
+        var jsonIn = document.getElementById("jsonIn"),
+          jsonOut = document.getElementById("jsonOut");
+        var runJson = function () {
+          try {
+            jsonOut.textContent = JSON.stringify(
+              JSON.parse(jsonIn.value),
+              null,
+              2,
+            );
+            jsonOut.classList.remove("bad");
+          } catch (e) {
+            jsonOut.textContent = "Not valid JSON yet: " + e.message;
+          }
+        };
+        jsonIn.addEventListener("input", runJson);
+        runJson();
       })();
     </script>
   </body>
